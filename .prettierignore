@@ -1,0 +1,5 @@
+.venv/
+.superpowers/
+docs/superpowers/
+uv.lock
+assets/fonts/

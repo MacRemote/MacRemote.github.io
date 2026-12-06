@@ -1,30 +1,42 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-  <meta name="viewport" content="width=device-width initial-scale=1">
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<!doctype html>
+<html lang="en" data-accent="teal" data-f-ga4="G-L5R9EMG1KG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MacRemote</title>
+    <script>
+      try {
+        var t = localStorage.getItem("facet-theme");
+        if (/^(dark|light|auto)$/.test(t)) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/facet.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/js/facet.js"
+    ></script>
+  </head>
+  <body>
+    <nav class="f-nav f-nav--fixed f-nav--over" aria-label="Site" data-f-nav-cover="#cover">
+      <a class="f-nav__brand" href="/">MacRemote</a><a href="#gestures">Features</a
+      ><a href="#how">How it works</a>
+      <button class="f-theme-toggle" data-f-theme-toggle type="button">Auto</button>
+      <a class="f-btn f-btn--primary mr-nav-cta" href="https://github.com/MacRemote/MacRemote"
+        >GitHub ↗</a
+      >
+    </nav>
 
-  <meta name="author" content="n1ghtMo0n">
+    <header class="f-cover" id="cover">
+      <div class="f-cover__inner">
+        <h1>MacRemote</h1>
+      </div>
+    </header>
 
-  <title>Mac Remote</title>
-</head>
-<body>
-  <h1>Mac Remote</h1>
-  
-  <p>
-    好想找个人一起来写这玩意🙄️
-  </p>
+    <main id="main"></main>
 
-  <script>
-    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-    })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-  
-    ga('create', 'UA-51487478-5', 'auto');
-    ga('send', 'pageview');
-  </script>
-</body>
+    <footer class="f-footer">
+      <span>© 2026 MacRemote · MIT License</span>
+    </footer>
+  </body>
 </html>
