@@ -232,8 +232,27 @@ test("demo thresholds: taps and swipes scale, flicks need pointer speed, no edge
   assert.equal(t.slideWindow, 0.12);
   assert.equal(t.toolDistance, 60);
   assert.equal(t.resizeStep, 48);
-  assert.equal(t.restDistance, 12);
+  assert.equal(t.restDistance, 14);
+  assert.equal(t.restDuration, 0.07);
   assert.equal(t.edgeZone, -Infinity);
+});
+
+test("demo: a slow move after a flick ends the slide and never changes the tool", async () => {
+  const { demoThresholds } = await import("../../assets/js/gesture.js");
+  const e = new PresenterEngine(demoThresholds(320), 600);
+  e.down(160, 400, 0);
+  e.tick(0.35); // laser
+  let t = 0.4;
+  let y = 400;
+  for (let i = 0; i < 6; i++) e.move(160, (y -= 25), (t += 0.012)); // flick up: spotlight
+  assert.equal(e.tool, "spotlight");
+  for (let i = 0; i < 40; i++) {
+    t += 0.03;
+    e.move(160, (y -= 4), t); // about 130 px/s, up
+    e.tick(t);
+  }
+  assert.equal(e.tool, "spotlight");
+  assert.equal(e.locked, false);
 });
 
 test("demo: aiming at mouse speed is not a flick; a fast flick up twice locks", async () => {
@@ -248,18 +267,21 @@ test("demo: aiming at mouse speed is not a flick; a fast flick up twice locks", 
     assert.deepEqual(tools(e.move(100 + 3 * i, 150 - i, t)), []);
   }
   assert.equal(e.tool, "laser");
-  // A flick up at 1500 px/s turns the spotlight on and freezes the aim.
+  // A flick up at 1500 px/s turns the spotlight on. The tool change ends the slide, so the
+  // rest of the same flick does not lock.
   let y = 100;
-  let out = [];
-  for (let i = 0; i < 10; i++) {
-    t += 0.01;
-    y -= 15;
-    out.push(...e.move(250, y, t));
-  }
-  assert.deepEqual(tools(out), [
-    { type: "tool", tool: "spotlight", locked: false },
-    { type: "tool", tool: "spotlight", locked: true },
-  ]);
+  const flick = () => {
+    const out = [];
+    for (let i = 0; i < 10; i++) {
+      t += 0.01;
+      y -= 15;
+      out.push(...e.move(250, y, t));
+    }
+    return tools(out);
+  };
+  assert.deepEqual(flick(), [{ type: "tool", tool: "spotlight", locked: false }]);
+  // A second flick locks.
+  assert.deepEqual(flick(), [{ type: "tool", tool: "spotlight", locked: true }]);
 });
 
 test("lock() locks the spotlight; a tap then unlocks", () => {

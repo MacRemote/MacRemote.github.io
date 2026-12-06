@@ -53,8 +53,10 @@ export function scaledThresholds(surfaceWidth) {
  * The limits for the web demo. Taps, swipes and holds happen on the drawn phone screen, so they
  * scale with it. During a hold, one pointer is both the phone (slow movement aims) and the thumb
  * (a flick changes the tool), and it moves over the whole demo: a flick needs pointer speed
- * (80 px within 0.12 s), a slowed pointer counts as a rest, and there is no edge zone. A second
- * flick up, or one long flick, locks the spotlight.
+ * (80 px within 0.12 s), and there is no edge zone. A slide ends as soon as the pointer slows to
+ * aiming speed (under 14 px in 0.07 s, about 200 px/s), so the slow aim after a flick never
+ * counts as more slide. A tool change also ends the slide, so a second flick up locks the
+ * spotlight (in the app, one long slide up can lock it too).
  */
 export function demoThresholds(surfaceWidth) {
   return {
@@ -63,9 +65,10 @@ export function demoThresholds(surfaceWidth) {
     slideWindow: 0.12,
     toolDistance: 60,
     resizeStep: 48,
-    restDistance: 12,
-    restDuration: 0.15,
+    restDistance: 14,
+    restDuration: 0.07,
     edgeZone: -Infinity,
+    endSlideOnTool: true,
   };
 }
 
@@ -253,10 +256,10 @@ export class PresenterEngine {
       const dy = p.y - start.y;
       hold.axis = Math.abs(dx) >= Math.abs(dy) ? "horizontal" : "vertical";
     }
-    return hold.axis === "vertical" ? this.#slideVertically(hold, p) : this.#resize(hold, p);
+    return hold.axis === "vertical" ? this.#slideVertically(hold, p, time) : this.#resize(hold, p);
   }
 
-  #slideVertically(hold, p) {
+  #slideVertically(hold, p, time) {
     if (this.lockedTool !== null || this.currentTool === null) return [];
     const up = hold.origin.y - p.y;
     const locked = [
@@ -273,7 +276,7 @@ export class PresenterEngine {
     if (this.currentTool === "laser") {
       if (up < this.t.toolDistance) return []; // Down from the laser is Draw, not built yet.
       this.currentTool = "spotlight";
-      hold.origin = { ...p };
+      this.#toolChanged(hold, p, time);
       return [
         { type: "tool", tool: "spotlight", locked: false },
         { type: "haptic", kind: "double" },
@@ -286,7 +289,7 @@ export class PresenterEngine {
     }
     if (-up >= this.t.toolDistance) {
       this.currentTool = "laser";
-      hold.origin = { ...p };
+      this.#toolChanged(hold, p, time);
       return [
         { type: "tool", tool: "laser", locked: false },
         { type: "haptic", kind: "toolOn" },
@@ -294,6 +297,14 @@ export class PresenterEngine {
       ];
     }
     return [];
+  }
+
+  /** The next tool step counts from here. In the demo, the slide also ends here. */
+  #toolChanged(hold, p, time) {
+    hold.origin = { ...p };
+    if (!this.t.endSlideOnTool) return;
+    hold.axis = null;
+    hold.recent = [{ p, time }];
   }
 
   #resize(hold, p) {

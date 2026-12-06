@@ -10,6 +10,9 @@ import { Scene } from "./scene.js";
 /** Aim gain: moving the pointer this many slide widths moves the aim across the whole slide. */
 const AIM_GAIN = 1.1;
 const KEY_STEP = 0.04;
+/** Pointer speed (px/s, over the last 60 ms) above which aim waits: the move may be a flick. */
+const FAST = 300;
+const SPEED_WINDOW = 0.06;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const SAY = {
@@ -34,6 +37,10 @@ export function startDemo(root, { autoplay = true } = {}) {
   let keyLaser = false;
   let attract = null;
   let aims = []; // the aim of the last half second: {t, u, v}
+  let trace = []; // pointer positions of the last SPEED_WINDOW: {t, x, y}
+  let held = { dx: 0, dy: 0, t: 0 }; // aim movement that waits while the pointer is fast
+  let flicking = false; // a flick changed the tool: its moves are the thumb, never aim
+  let stillFrame = true; // the markup's still frame (laser on) shows until the first input
 
   const now = () => performance.now() / 1000;
   const local = (e) => {
@@ -97,8 +104,35 @@ export function startDemo(root, { autoplay = true } = {}) {
   function loop() {
     frame = 0;
     if (!engine.isTracking) return;
-    apply(engine.tick(now()), "tick");
+    const t = now();
+    apply(engine.tick(t), "tick");
+    // The pointer stopped after a fast move that was not a flick: the held aim moves now.
+    if (t - held.t > SPEED_WINDOW && (held.dx || held.dy || flicking)) releaseAim();
     frame = requestAnimationFrame(loop);
+  }
+
+  /** Before the first input, the still frame's laser goes away. */
+  function leaveStillFrame() {
+    if (!stillFrame) return;
+    stillFrame = false;
+    if (!attract) scene.clear();
+  }
+
+  function aimBy(dx, dy) {
+    const s = scene.slideRect();
+    scene.aim(scene.u + (dx / s.width) * AIM_GAIN, scene.v + (dy / s.height) * AIM_GAIN);
+    aims.push({ t: now(), u: scene.u, v: scene.v });
+    aims = aims.filter((a) => now() - a.t < 0.5);
+  }
+
+  function releaseAim() {
+    const { dx, dy } = held;
+    held = { dx: 0, dy: 0, t: 0 };
+    if (flicking) {
+      flicking = false;
+      return;
+    }
+    if (engine.tool && engine.phase.kind === "holding" && !engine.isSliding) aimBy(dx, dy);
   }
 
   // Pointer
@@ -106,12 +140,16 @@ export function startDemo(root, { autoplay = true } = {}) {
   function down(e) {
     if (pointer || e.button > 0) return;
     attract?.interrupt();
+    leaveStillFrame();
     e.preventDefault();
     surface.setPointerCapture?.(e.pointerId);
     pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
     const p = local(e);
     scene.thumb(p.x, p.y);
     aims = [{ t: now(), u: scene.u, v: scene.v }];
+    trace = [{ t: now(), x: e.clientX, y: e.clientY }];
+    held = { dx: 0, dy: 0, t: 0 };
+    flicking = false;
     apply(engine.down(p.x, p.y, now()), "down");
     if (!frame) frame = requestAnimationFrame(loop);
   }
@@ -126,21 +164,36 @@ export function startDemo(root, { autoplay = true } = {}) {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     const t = now();
+    // Keep the last point before the window too, at the window's edge: after a still pointer,
+    // the first move happened within the window, not over the whole still time.
+    trace.push({ t, x: e.clientX, y: e.clientY });
+    while (trace.length > 2 && t - trace[1].t > SPEED_WINDOW) trace.shift();
+    if (t - trace[0].t > SPEED_WINDOW) trace[0] = { ...trace[0], t: t - SPEED_WINDOW };
     const wasSliding = engine.isSliding;
-    apply(engine.move(p.x, p.y, t), "move");
+    const outputs = engine.move(p.x, p.y, t);
+    apply(outputs, "move");
+    if (engine.isSliding || outputs.some((o) => o.type === "tool")) flicking = true;
     if (!engine.tool || engine.phase.kind !== "holding") return;
     if (engine.isSliding) {
-      // A flick is the thumb, not the phone: the aim goes back to where the flick started.
+      // A flick is the thumb, not the phone: the aim stays where the flick started.
+      held = { dx: 0, dy: 0, t: 0 };
       if (!wasSliding) {
         const from = aims.findLast((a) => a.t <= engine.slideStartedAt) ?? aims[0];
         if (from) scene.aim(from.u, from.v);
       }
       return;
     }
-    const s = scene.slideRect();
-    scene.aim(scene.u + (dx / s.width) * AIM_GAIN, scene.v + (dy / s.height) * AIM_GAIN);
-    aims.push({ t, u: scene.u, v: scene.v });
-    aims = aims.filter((a) => t - a.t < 0.5);
+    // A fast pointer may be the start of a flick: hold the aim until the move is known.
+    const first = trace[0];
+    const span = t - first.t;
+    const speed = span > 0 ? Math.hypot(e.clientX - first.x, e.clientY - first.y) / span : 0;
+    if (speed > FAST) {
+      held = flicking ? { dx: 0, dy: 0, t } : { dx: held.dx + dx, dy: held.dy + dy, t };
+      return;
+    }
+    flicking = false;
+    aimBy(held.dx + dx, held.dy + dy);
+    held = { dx: 0, dy: 0, t: 0 };
   }
 
   function up(e) {
@@ -169,69 +222,88 @@ export function startDemo(root, { autoplay = true } = {}) {
   // Keyboard: arrows and Space change slides; hold L for the laser (arrows aim while it is on);
   // S locks or unlocks the spotlight; + and - resize.
 
-  function keydown(e) {
-    if (e.target !== root || e.metaKey || e.ctrlKey || e.altKey) return;
-    attract?.interrupt();
+  /** The action for a key, or null for a key the demo does not use (Tab, Shift, Esc ...). */
+  function keyAction(e) {
     const key = e.key.toLowerCase();
     const aiming = keyLaser || engine.locked;
+    const slide = (dir) => () =>
+      apply(
+        [
+          { type: "slide", dir },
+          { type: "haptic", kind: "tick" },
+        ],
+        "up",
+      );
     if (aiming && key.startsWith("arrow")) {
       const d = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[
         key
       ];
-      scene.aim(scene.u + d[0] * KEY_STEP, scene.v + d[1] * KEY_STEP);
-    } else if (key === "arrowright" || key === " " || key === "pagedown") {
-      apply(
-        [
-          { type: "slide", dir: "next" },
-          { type: "haptic", kind: "tick" },
-        ],
-        "up",
-      );
-    } else if (key === "arrowleft" || key === "pageup") {
-      apply(
-        [
-          { type: "slide", dir: "previous" },
-          { type: "haptic", kind: "tick" },
-        ],
-        "up",
-      );
-    } else if (key === "l" && !e.repeat && !engine.locked) {
-      keyLaser = true;
-      apply(
-        [
-          { type: "tool", tool: "laser", locked: false },
-          { type: "haptic", kind: "toolOn" },
-        ],
-        "key",
-      );
-    } else if (key === "s" && !e.repeat) {
-      if (engine.locked) {
-        engine.reset();
-        apply([{ type: "tool", tool: null, locked: false }], "up");
-      } else {
-        apply(engine.lock(), "key");
-      }
-    } else if (key === "+" || key === "=" || key === "-") {
-      apply([{ type: "resize", steps: key === "-" ? -1 : 1 }], "key");
-    } else {
-      return;
+      return () => scene.aim(scene.u + d[0] * KEY_STEP, scene.v + d[1] * KEY_STEP);
     }
+    if (key === "arrowright" || key === " " || key === "pagedown") return slide("next");
+    if (key === "arrowleft" || key === "pageup") return slide("previous");
+    if (key === "l" && !e.repeat && !engine.locked) {
+      return () => {
+        keyLaser = true;
+        apply(
+          [
+            { type: "tool", tool: "laser", locked: false },
+            { type: "haptic", kind: "toolOn" },
+          ],
+          "key",
+        );
+      };
+    }
+    if (key === "s" && !e.repeat) {
+      return () => {
+        if (engine.locked) {
+          engine.reset();
+          apply([{ type: "tool", tool: null, locked: false }], "up");
+        } else {
+          apply(engine.lock(), "key");
+        }
+      };
+    }
+    if (key === "+" || key === "=" || key === "-") {
+      return () => apply([{ type: "resize", steps: key === "-" ? -1 : 1 }], "key");
+    }
+    return null;
+  }
+
+  function keydown(e) {
+    if (e.target !== root || e.metaKey || e.ctrlKey || e.altKey) return;
+    const action = keyAction(e);
+    if (!action) return; // Tab and the other keys keep their normal job, and the loop plays on.
     e.preventDefault();
+    attract?.interrupt();
+    leaveStillFrame();
+    action();
     if (!keyLaser) attract?.idle();
   }
 
   function keyup(e) {
     if (e.key.toLowerCase() !== "l" || !keyLaser) return;
+    releaseKeyLaser();
+  }
+
+  function releaseKeyLaser() {
     keyLaser = false;
     apply([{ type: "tool", tool: null, locked: false }], "release");
     attract?.idle();
   }
 
+  // Focus left the demo while L was down: the keyup never comes here.
+  function blur() {
+    if (keyLaser) releaseKeyLaser();
+  }
+
   root.addEventListener("keydown", keydown);
   root.addEventListener("keyup", keyup);
+  root.addEventListener("blur", blur);
   off.push(() => {
     root.removeEventListener("keydown", keydown);
     root.removeEventListener("keyup", keyup);
+    root.removeEventListener("blur", blur);
   });
 
   // The live link line: a small jitter, like a real link.

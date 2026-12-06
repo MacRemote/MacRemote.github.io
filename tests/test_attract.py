@@ -70,3 +70,12 @@ def test_reduced_motion_never_plays(page_at):
     assert page.evaluate("window.__mrDemo.scene.index") == 1
     assert page.locator("[data-part=laser]").is_visible()
     assert page.locator("[data-mr-attract-toggle]").is_hidden()
+
+
+def test_unhandled_keys_do_not_stop_the_loop(page_at):
+    page = page_at("/?test")
+    page.locator("#demo").focus()
+    page.keyboard.press("Shift")
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(100)
+    assert state(page, "running") is True
