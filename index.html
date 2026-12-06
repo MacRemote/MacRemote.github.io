@@ -69,8 +69,7 @@
             },
             "license": "https://opensource.org/licenses/MIT",
             "sameAs": ["https://github.com/MacRemote/MacRemote"],
-            "image": "https://macremote.github.io/card.png",
-            "codeRepository": "https://github.com/MacRemote/MacRemote"
+            "image": "https://macremote.github.io/card.png"
           }
         ]
       }
@@ -931,15 +930,15 @@
             class="f-media-toggle mr-attract-toggle"
             type="button"
             data-mr-attract-toggle
-            aria-pressed="false"
             hidden
           >
             Pause
           </button>
           <figcaption id="demo-caption">
             <b>Try it.</b> Tap or swipe the phone screen to change slides. Hold for the laser and
-            move to aim. Flick up for the spotlight, and again to lock it.
-            <span class="mr-keys">Keys: ← → · hold L · S</span>
+            move to aim. Flick up for the spotlight, and again to lock it. On the real phone, you
+            move the phone, not your thumb.
+            <span class="mr-keys">Keys: ← → · hold L · S · + −</span>
           </figcaption>
           <p class="f-visually-hidden" aria-live="polite" data-part="live"></p>
         </figure>
@@ -1061,7 +1060,7 @@
           <div class="mr-art mr-art--net f-reveal" aria-hidden="true">
             <span class="mr-art__device mr-mono">iPhone</span>
             <div class="mr-art__links">
-              <span class="mr-art__router mr-mono">VENUE WI-FI ✕</span>
+              <span class="mr-art__router mr-mono">VENUE WI-FI ×</span>
               <span class="mr-art__link is-main"
                 ><i></i><i></i><i></i><b class="mr-mono">PEER-TO-PEER WI-FI</b></span
               >
@@ -1097,14 +1096,15 @@
       <section class="f-panel f-panel--plain mr-panel" id="how">
         <div class="mr-how">
           <p class="f-kicker f-reveal">How it works</p>
-          <h2 class="f-reveal">Ready in a minute.</h2>
+          <h2 class="f-reveal">From source to stage.</h2>
           <ol class="mr-steps">
             <li class="mr-step f-reveal">
               <span class="mr-step__n mr-mono">01</span>
-              <h3>Install on your Mac</h3>
+              <h3>Build and install</h3>
               <p>
-                MacRemote lives in the menu bar. Allow Accessibility access, so that it can send
-                slide keys and move the cursor.
+                Build both apps from source with Xcode; the README on GitHub tells how. On the Mac,
+                allow Accessibility access, so that MacRemote can send slide keys and move the
+                cursor.
               </p>
             </li>
             <li class="mr-step f-reveal">
@@ -1171,7 +1171,11 @@
               >View on GitHub ↗</a
             >
           </div>
-          <p class="mr-req mr-mono f-reveal">Requires iOS 26 and macOS 26 · Coming soon: Draw</p>
+          <p class="mr-req mr-mono f-reveal">
+            Requires iOS 26 or later and macOS 26 or later, on the same Wi-Fi or near each other
+            over peer-to-peer Wi-Fi.
+          </p>
+          <p class="mr-req mr-mono f-reveal">Coming soon: Draw</p>
         </div>
         <footer class="f-footer">
           <span

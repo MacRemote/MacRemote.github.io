@@ -88,6 +88,12 @@ def test_copy_facts(page_at):
     text = page.locator("body").inner_text()
     assert "iOS 26" in text and "macOS 26" in text
     assert "Coming soon" in text
+    assert "iOS 26 or later" in text and "macOS 26 or later" in text
+    assert "peer-to-peer Wi-Fi" in text.split("Requires")[-1]
+    assert "Ready in a minute" not in text
+    caption = page.locator("#demo-caption").inner_text()
+    assert "you move the phone, not your thumb" in caption
+    assert "+" in caption and "−" in caption
     assert "slide number" not in text.lower() and "speaker notes" not in text.lower()
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         if "Bluetooth" in sentence:

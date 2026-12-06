@@ -848,10 +848,18 @@
 }
 
 .mr-req {
+  max-width: 58ch !important;
+  margin-inline: auto !important;
   margin-top: var(--f-space-4) !important;
+  text-wrap: balance;
   color: var(--f-fg-2) !important;
   font-size: var(--f-text-sm) !important;
   letter-spacing: 0.04em;
+}
+
+.mr-req + .mr-req {
+  margin-top: var(--f-space-2) !important;
+  color: var(--mr-accent) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

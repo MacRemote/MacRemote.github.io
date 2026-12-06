@@ -105,6 +105,8 @@ def test_json_ld():
     assert app["license"] == "https://opensource.org/licenses/MIT"
     assert GITHUB in app["sameAs"]
     assert app["image"] == SITE + "card.png"
+    # Only schema.org properties of SoftwareApplication (codeRepository is SoftwareSourceCode's).
+    assert "codeRepository" not in app
 
 
 def test_robots_and_sitemap():
