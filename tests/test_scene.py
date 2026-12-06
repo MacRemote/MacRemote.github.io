@@ -36,12 +36,24 @@ def test_scene_api_switches_slides_and_tools(page_at):
 
 def test_theme_repaint(page_at):
     page = page_at("/?test&noauto")
-    fill = "getComputedStyle(document.querySelector('[data-part=surface]')).backgroundColor"
+    parts = {
+        "[data-part=surface]": "backgroundColor",
+        ".mr-mac__bezel": "backgroundColor",
+        ".mr-screen": "backgroundColor",
+        ".mr-phone__body": "backgroundColor",
+        ".mr-bars i:last-child": "backgroundColor",
+        "[data-part=label]": "color",
+        ".mr-art--pair .mr-art__alert": "backgroundColor",
+        ".mr-step": "backgroundColor",
+    }
+    read = """parts => Object.entries(parts).map(([sel, prop]) =>
+        getComputedStyle(document.querySelector(sel))[prop])"""
     page.evaluate("document.documentElement.dataset.theme = 'light'")
-    light = page.evaluate(fill)
+    light = page.evaluate(read, parts)
     page.evaluate("document.documentElement.dataset.theme = 'dark'")
-    dark = page.evaluate(fill)
-    assert light != dark
+    dark = page.evaluate(read, parts)
+    for sel, a, b in zip(parts, light, dark):
+        assert a != b, sel
     assert page.errors == []
 
 
