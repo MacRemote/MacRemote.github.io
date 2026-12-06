@@ -3,6 +3,7 @@
 // movement aims the laser or the spotlight (relative, like phone motion), and the aim stays still
 // during a flick.
 
+import { Attract } from "./attract.js";
 import { PresenterEngine, demoThresholds } from "./gesture.js";
 import { Scene } from "./scene.js";
 
@@ -106,7 +107,7 @@ export function startDemo(root, { autoplay = true } = {}) {
     if (pointer || e.button > 0) return;
     attract?.interrupt();
     e.preventDefault();
-    surface.setPointerCapture(e.pointerId);
+    surface.setPointerCapture?.(e.pointerId);
     pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
     const p = local(e);
     scene.thumb(p.x, p.y);
@@ -169,7 +170,7 @@ export function startDemo(root, { autoplay = true } = {}) {
   // S locks or unlocks the spotlight; + and - resize.
 
   function keydown(e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target !== root || e.metaKey || e.ctrlKey || e.altKey) return;
     attract?.interrupt();
     const key = e.key.toLowerCase();
     const aiming = keyLaser || engine.locked;
@@ -216,6 +217,7 @@ export function startDemo(root, { autoplay = true } = {}) {
       return;
     }
     e.preventDefault();
+    if (!keyLaser) attract?.idle();
   }
 
   function keyup(e) {
@@ -243,25 +245,56 @@ export function startDemo(root, { autoplay = true } = {}) {
   const demo = {
     engine,
     scene,
-    /** Hands the scene to the attract loop (Task 6). */
-    useAttract(a) {
-      attract = a;
+    get attract() {
+      return attract;
     },
-    stopAttract() {
-      attract?.interrupt();
-    },
-    /** Clears the gesture state: the attract loop calls it before it drives the scene. */
+    /** Clears the gesture state when the visitor takes over from the attract loop. */
     resetInput() {
       engine.reset();
-      pointer = null;
       keyLaser = false;
     },
     destroy() {
       cancelAnimationFrame(frame);
+      attract?.interrupt();
       off.forEach((f) => f());
     },
   };
-  void autoplay;
+
+  if (autoplay && !still()) startAttract();
+
+  function startAttract() {
+    attract = new Attract(scene, { onInterrupt: () => demo.resetInput() });
+    const toggle = root.querySelector("[data-mr-attract-toggle]");
+    if (toggle) {
+      toggle.hidden = false;
+      const press = () => {
+        const paused = !attract.userPaused;
+        attract.setUserPaused(paused);
+        toggle.textContent = paused ? "Play" : "Pause";
+        toggle.setAttribute("aria-pressed", String(paused));
+      };
+      toggle.addEventListener("click", press);
+      off.push(() => toggle.removeEventListener("click", press));
+    }
+    // The loop stands still when the hero is off screen or the tab is hidden. Tracked on
+    // scroll, as facet does.
+    const hero = scene.hero ?? root;
+    const check = () => {
+      const r = hero.getBoundingClientRect();
+      attract.setHidden(document.hidden || r.bottom < 120 || r.top > innerHeight - 80);
+    };
+    addEventListener("scroll", check, { passive: true });
+    addEventListener("resize", check);
+    document.addEventListener("visibilitychange", check);
+    off.push(() => {
+      removeEventListener("scroll", check);
+      removeEventListener("resize", check);
+      document.removeEventListener("visibilitychange", check);
+    });
+    check();
+    attract.start();
+  }
+
   return demo;
 }
 

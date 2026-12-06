@@ -166,6 +166,17 @@
   aspect-ratio: 100 / 66;
 }
 
+.mr-attract-toggle {
+  position: absolute;
+  left: 0;
+  top: calc(100% - 2.6rem);
+  z-index: 3;
+}
+
+.mr-attract-toggle[hidden] {
+  display: none;
+}
+
 .mr-demo figcaption {
   margin-top: var(--f-space-4);
   color: var(--f-fg-2);
