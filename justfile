@@ -44,3 +44,7 @@ marks:
 # Rebuild the Kode Mono subset (network: fetches the font license)
 fonts:
     uv run scripts/fonts.py
+
+# Render the share card (card.png) from card.html
+card:
+    uv run scripts/card.py
