@@ -48,3 +48,11 @@ fonts:
 # Render the share card (card.png) from card.html
 card:
     uv run scripts/card.py
+
+# Render the README banners (assets/readme/) from banner.html
+banner:
+    uv run scripts/banner.py
+
+# Render the promo poster (assets/promo/poster.png) from poster.html
+poster:
+    uv run scripts/poster.py

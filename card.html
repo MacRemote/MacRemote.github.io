@@ -5,7 +5,7 @@
     <meta name="robots" content="noindex" />
     <title>MacRemote share card</title>
     <!-- The 1200x630 share card. `just card` screenshots this page into card.png. The demo scene
-         is copied from index.html at load time, so the card always shows the current still frame. -->
+         comes from index.html (assets/js/still.js). -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/facet.css" />
     <link rel="stylesheet" href="assets/css/site.css" />
     <link rel="stylesheet" href="assets/css/demo.css" />
@@ -445,16 +445,13 @@
         <p>Your iPhone as a presenter remote for your Mac. Slides, laser and spotlight.</p>
         <p class="card__meta">Open source · iOS 26 · macOS 26</p>
       </div>
-      <figure class="mr-demo" data-tool="laser" style="--aim-x: 0.627; --aim-y: 0.24"></figure>
+      <figure
+        class="mr-demo"
+        data-mr-still
+        data-tool="laser"
+        style="--aim-x: 0.627; --aim-y: 0.24"
+      ></figure>
     </main>
-    <script type="module">
-      const html = await (await fetch("./")).text();
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      const stage = doc.querySelector("#demo .mr-stage");
-      stage.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-      document.querySelector(".mr-demo").append(document.adoptNode(stage));
-      await document.fonts.ready;
-      document.documentElement.dataset.ready = "";
-    </script>
+    <script type="module" src="assets/js/still.js"></script>
   </body>
 </html>

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en" data-accent="teal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>MacRemote README banner</title>
+    <!-- The 1280x400 README banner, in the theme of the browser. `just banner` takes it in dark
+         and in light. The scene comes from index.html (assets/js/still.js). -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/facet.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="stylesheet" href="assets/css/demo.css" />
+    <style>
+      html,
+      body {
+        width: 1280px;
+        height: 400px;
+        margin: 0;
+        overflow: hidden;
+        background: var(--f-bg);
+      }
+
+      .banner {
+        position: relative;
+        height: 100%;
+        isolation: isolate;
+        overflow: hidden;
+      }
+
+      .banner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(circle, var(--mr-dot-grid) 1px, transparent 1.6px);
+        background-size: 22px 22px;
+        mask-image: radial-gradient(ellipse 60% 90% at 75% 40%, #000 25%, transparent 85%);
+      }
+
+      .banner__copy {
+        position: absolute;
+        left: 84px;
+        top: 50%;
+        translate: 0 -50%;
+      }
+
+      .banner__brand {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .banner__brand .mr-icon {
+        width: 74px;
+      }
+
+      .banner__brand .mr-wordmark {
+        width: 390px;
+      }
+
+      .banner__copy p {
+        margin: 30px 0 0;
+        max-width: 22ch;
+        color: var(--f-fg);
+        font: 500 34px / 1.2 var(--f-font-serif);
+        letter-spacing: -0.01em;
+      }
+
+      .banner__copy .banner__meta {
+        max-width: none;
+        margin-top: 22px;
+        white-space: nowrap;
+        color: var(--mr-accent);
+        font: 15px / 1 var(--mr-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      /* A slice of the scene: the top of the Mac with the laser, and the phone. */
+      .banner .mr-demo {
+        position: absolute;
+        right: 44px;
+        top: 40px;
+        width: 640px;
+        mask-image: linear-gradient(#000 58%, transparent 84%);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="banner">
+      <div class="banner__copy">
+        <div class="banner__brand">
+          <!-- mark:icon:banner --><svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="mr-icon"
+            viewBox="-8 -8 88 88"
+            role="img"
+            aria-label="MacRemote"
+          >
+            <mask
+              id="banner-ic-cut"
+              maskUnits="userSpaceOnUse"
+              x="-8"
+              y="-8"
+              width="88"
+              height="88"
+            >
+              <rect x="-8" y="-8" width="88" height="88" fill="#fff" />
+              <path
+                d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+                fill="none"
+                stroke="#000"
+                stroke-width="5"
+                stroke-linejoin="round"
+              />
+            </mask>
+            <path
+              class="mr-frame"
+              d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+              fill="none"
+              stroke-width="10.2"
+              stroke-linejoin="round"
+              mask="url(#banner-ic-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M50 22 L64 8"
+              fill="none"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="50" cy="22" r="4" />
+            <circle class="mr-dot" cx="64" cy="8" r="4" />
+            <circle class="mr-center" cx="36" cy="36" r="7.5" /></svg
+          ><!-- /mark --><!-- mark:wordmark-bold:banner --><svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="mr-wordmark"
+            viewBox="-11 -11 742 94"
+            role="img"
+            aria-label="MacRemote"
+          >
+            <mask
+              id="banner-wm-cut"
+              maskUnits="userSpaceOnUse"
+              x="-11"
+              y="-11"
+              width="742"
+              height="94"
+            >
+              <rect x="-11" y="-11" width="742" height="94" fill="#fff" />
+              <path
+                d="M0 72 L0 0"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M64 72 L64 0"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M84 72 L109 6"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M119 6 L144 72"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M226 2 L182 2 Q166 2 166 18 L166 54 Q166 70 182 70 L226 70"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M246 72 L246 0"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M292 48 L308 72"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M328 0 L328 72"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M410 72 L410 0"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M474 72 L474 0"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M528 0 L540 0 Q556 0 556 16 L556 56 Q556 72 540 72 L508 72 Q492 72 492 56 L492 16 Q492 0 508 0"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M606 14 L606 72"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M656 0 L656 72"
+                fill="none"
+                stroke="#000"
+                stroke-width="7.5"
+                stroke-linejoin="round"
+              />
+            </mask>
+            <path
+              class="mr-frame"
+              d="M0 72 L0 0"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-frame"
+              d="M64 72 L64 0"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M17.28 10 L32 34 L46.72 10"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="17.28" cy="10" r="6" />
+            <circle class="mr-dot" cx="46.72" cy="10" r="6" />
+            <path
+              class="mr-frame"
+              d="M84 72 L109 6"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-frame"
+              d="M119 6 L144 72"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M102.85 46 L125.15 46"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="102.85" cy="46" r="6" />
+            <circle class="mr-dot" cx="125.15" cy="46" r="6" />
+            <path
+              class="mr-frame"
+              d="M226 2 L182 2 Q166 2 166 18 L166 54 Q166 70 182 70 L226 70"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-frame"
+              d="M246 72 L246 0"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M260 0 L294 0 Q310 0 310 16 L310 20 Q310 36 294 36 L260 36"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="260" cy="0" r="6" />
+            <circle class="mr-dot" cx="260" cy="36" r="6" />
+            <path
+              class="mr-frame"
+              d="M292 48 L308 72"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-frame"
+              d="M328 0 L328 72"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M342 0 L392 0"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="342" cy="0" r="6" />
+            <circle class="mr-dot" cx="392" cy="0" r="6" />
+            <path
+              class="mr-detail"
+              d="M342 36 L384 36"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="342" cy="36" r="6" />
+            <circle class="mr-dot" cx="384" cy="36" r="6" />
+            <path
+              class="mr-detail"
+              d="M342 72 L392 72"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="342" cy="72" r="6" />
+            <circle class="mr-dot" cx="392" cy="72" r="6" />
+            <path
+              class="mr-frame"
+              d="M410 72 L410 0"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-frame"
+              d="M474 72 L474 0"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M427.28 10 L442 34 L456.72 10"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="427.28" cy="10" r="6" />
+            <circle class="mr-dot" cx="456.72" cy="10" r="6" />
+            <path
+              class="mr-frame"
+              d="M528 0 L540 0 Q556 0 556 16 L556 56 Q556 72 540 72 L508 72 Q492 72 492 56 L492 16 Q492 0 508 0"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M574 0 L638 0"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="574" cy="0" r="6" />
+            <circle class="mr-dot" cx="638" cy="0" r="6" />
+            <path
+              class="mr-frame"
+              d="M606 14 L606 72"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-frame"
+              d="M656 0 L656 72"
+              fill="none"
+              stroke-width="18.5"
+              stroke-linejoin="round"
+              mask="url(#banner-wm-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M670 0 L720 0"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="670" cy="0" r="6" />
+            <circle class="mr-dot" cx="720" cy="0" r="6" />
+            <path
+              class="mr-detail"
+              d="M670 36 L712 36"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="670" cy="36" r="6" />
+            <circle class="mr-dot" cx="712" cy="36" r="6" />
+            <path
+              class="mr-detail"
+              d="M670 72 L720 72"
+              fill="none"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="670" cy="72" r="6" />
+            <circle class="mr-dot" cx="720" cy="72" r="6" /></svg
+          ><!-- /mark -->
+        </div>
+        <p>Your iPhone as a presenter remote for your Mac.</p>
+        <p class="banner__meta">Slides · Laser · Spotlight · Air Mouse</p>
+      </div>
+      <figure
+        class="mr-demo"
+        data-mr-still
+        data-tool="laser"
+        style="--aim-x: 0.627; --aim-y: 0.24"
+      ></figure>
+    </main>
+    <script type="module" src="assets/js/still.js"></script>
+  </body>
+</html>

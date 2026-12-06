@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en" data-accent="teal" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>MacRemote poster</title>
+    <!-- The 1440x2400 promo poster, dark only. `just poster` fills in the QR codes and takes it.
+         The scenes come from index.html (assets/js/still.js). -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/facet.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="stylesheet" href="assets/css/demo.css" />
+    <style>
+      html,
+      body {
+        width: 1440px;
+        height: 2400px;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      body {
+        background:
+          radial-gradient(
+            1000px 700px at 50% 0%,
+            color-mix(in oklch, var(--mr-accent) 18%, transparent),
+            transparent 70%
+          ),
+          radial-gradient(
+            900px 700px at 62% 46%,
+            color-mix(in srgb, var(--mr-laser) 7%, transparent),
+            transparent 70%
+          ),
+          radial-gradient(
+            1000px 900px at 0% 100%,
+            color-mix(in oklch, var(--mr-accent) 9%, transparent),
+            transparent 70%
+          ),
+          var(--f-bg);
+        color: var(--f-fg);
+      }
+
+      .poster {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        padding: 110px 110px 96px;
+        isolation: isolate;
+        text-align: center;
+      }
+
+      .poster::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(circle, var(--mr-dot-grid) 1.4px, transparent 2.2px);
+        background-size: 30px 30px;
+        mask-image: radial-gradient(ellipse 70% 40% at 50% 46%, #000 20%, transparent 85%);
+      }
+
+      .poster__brand {
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+        align-items: center;
+      }
+
+      .poster__brand .mr-icon {
+        width: 150px;
+        filter: drop-shadow(0 0 40px color-mix(in oklch, var(--mr-accent) 35%, transparent));
+      }
+
+      .poster__brand .mr-wordmark {
+        width: 640px;
+      }
+
+      .poster__kicker {
+        margin: 72px 0 0;
+        color: var(--mr-accent);
+        font: 24px / 1 var(--mr-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .poster h1 {
+        margin: 30px 0 0;
+        font: 600 124px / 0.98 var(--f-font-serif);
+        letter-spacing: -0.03em;
+      }
+
+      .poster__pitch {
+        margin: 30px 0 0;
+        max-width: 30ch;
+        color: var(--f-fg-2);
+        font: 34px / 1.35 var(--f-font-sans);
+        text-wrap: balance;
+      }
+
+      .poster .mr-demo {
+        width: 1190px;
+        margin-top: 44px;
+      }
+
+      .poster__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .poster__chips li {
+        padding: 14px 22px;
+        border: 1.5px solid var(--f-line-2);
+        border-radius: 999px;
+        background: var(--mr-glass);
+        color: var(--f-fg);
+        font: 20px / 1 var(--mr-mono);
+        letter-spacing: 0.08em;
+      }
+
+      .poster__chips b {
+        color: var(--mr-accent);
+        font-weight: inherit;
+      }
+
+      .poster__links {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: auto;
+        padding: 46px 40px 40px;
+        border: 1px solid var(--f-line-2);
+        border-radius: 48px;
+        background: color-mix(in oklch, var(--f-bg-2) 75%, transparent);
+        box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+      }
+
+      .poster__links figure {
+        margin: 0;
+      }
+
+      .qr-tile {
+        width: 290px;
+        margin: 0 auto;
+        padding: 24px;
+        border-radius: 36px;
+        background: #f2f5f7;
+      }
+
+      .qr {
+        display: block;
+        width: 100%;
+        fill: #12161b;
+        shape-rendering: crispEdges;
+      }
+
+      /* The icon in the middle of a code, in the light theme's colors on the light tile. */
+      .qr .mr-frame {
+        stroke: oklch(0.52 0.07 205);
+      }
+
+      .qr .mr-detail {
+        stroke: oklch(0.42 0.07 205);
+      }
+
+      .qr .mr-dot,
+      .qr .mr-center {
+        fill: oklch(0.42 0.07 205);
+      }
+
+      .poster__links figcaption {
+        margin-top: 24px;
+      }
+
+      .poster__links small {
+        display: block;
+        color: var(--f-fg-3);
+        font: 22px / 1 var(--mr-mono);
+        letter-spacing: 0.16em;
+      }
+
+      .poster__links span {
+        display: block;
+        margin-top: 14px;
+        color: var(--f-fg);
+        font: 600 33px / 1.1 var(--f-font-sans);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="poster">
+      <div class="poster__brand">
+        <!-- mark:icon:poster --><svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mr-icon"
+          viewBox="-8 -8 88 88"
+          role="img"
+          aria-label="MacRemote"
+        >
+          <mask id="poster-ic-cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="88" height="88">
+            <rect x="-8" y="-8" width="88" height="88" fill="#fff" />
+            <path
+              d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+              fill="none"
+              stroke="#000"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </mask>
+          <path
+            class="mr-frame"
+            d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+            fill="none"
+            stroke-width="10.2"
+            stroke-linejoin="round"
+            mask="url(#poster-ic-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M50 22 L64 8"
+            fill="none"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="50" cy="22" r="4" />
+          <circle class="mr-dot" cx="64" cy="8" r="4" />
+          <circle class="mr-center" cx="36" cy="36" r="7.5" /></svg
+        ><!-- /mark --><!-- mark:wordmark-bold:poster --><svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mr-wordmark"
+          viewBox="-11 -11 742 94"
+          role="img"
+          aria-label="MacRemote"
+        >
+          <mask
+            id="poster-wm-cut"
+            maskUnits="userSpaceOnUse"
+            x="-11"
+            y="-11"
+            width="742"
+            height="94"
+          >
+            <rect x="-11" y="-11" width="742" height="94" fill="#fff" />
+            <path
+              d="M0 72 L0 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M64 72 L64 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M84 72 L109 6"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M119 6 L144 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M226 2 L182 2 Q166 2 166 18 L166 54 Q166 70 182 70 L226 70"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M246 72 L246 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M292 48 L308 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M328 0 L328 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M410 72 L410 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M474 72 L474 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M528 0 L540 0 Q556 0 556 16 L556 56 Q556 72 540 72 L508 72 Q492 72 492 56 L492 16 Q492 0 508 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M606 14 L606 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M656 0 L656 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+          </mask>
+          <path
+            class="mr-frame"
+            d="M0 72 L0 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M64 72 L64 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M17.28 10 L32 34 L46.72 10"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="17.28" cy="10" r="6" />
+          <circle class="mr-dot" cx="46.72" cy="10" r="6" />
+          <path
+            class="mr-frame"
+            d="M84 72 L109 6"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M119 6 L144 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M102.85 46 L125.15 46"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="102.85" cy="46" r="6" />
+          <circle class="mr-dot" cx="125.15" cy="46" r="6" />
+          <path
+            class="mr-frame"
+            d="M226 2 L182 2 Q166 2 166 18 L166 54 Q166 70 182 70 L226 70"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M246 72 L246 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M260 0 L294 0 Q310 0 310 16 L310 20 Q310 36 294 36 L260 36"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="260" cy="0" r="6" />
+          <circle class="mr-dot" cx="260" cy="36" r="6" />
+          <path
+            class="mr-frame"
+            d="M292 48 L308 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M328 0 L328 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M342 0 L392 0"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="342" cy="0" r="6" />
+          <circle class="mr-dot" cx="392" cy="0" r="6" />
+          <path
+            class="mr-detail"
+            d="M342 36 L384 36"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="342" cy="36" r="6" />
+          <circle class="mr-dot" cx="384" cy="36" r="6" />
+          <path
+            class="mr-detail"
+            d="M342 72 L392 72"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="342" cy="72" r="6" />
+          <circle class="mr-dot" cx="392" cy="72" r="6" />
+          <path
+            class="mr-frame"
+            d="M410 72 L410 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M474 72 L474 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M427.28 10 L442 34 L456.72 10"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="427.28" cy="10" r="6" />
+          <circle class="mr-dot" cx="456.72" cy="10" r="6" />
+          <path
+            class="mr-frame"
+            d="M528 0 L540 0 Q556 0 556 16 L556 56 Q556 72 540 72 L508 72 Q492 72 492 56 L492 16 Q492 0 508 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M574 0 L638 0"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="574" cy="0" r="6" />
+          <circle class="mr-dot" cx="638" cy="0" r="6" />
+          <path
+            class="mr-frame"
+            d="M606 14 L606 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M656 0 L656 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#poster-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M670 0 L720 0"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="670" cy="0" r="6" />
+          <circle class="mr-dot" cx="720" cy="0" r="6" />
+          <path
+            class="mr-detail"
+            d="M670 36 L712 36"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="670" cy="36" r="6" />
+          <circle class="mr-dot" cx="712" cy="36" r="6" />
+          <path
+            class="mr-detail"
+            d="M670 72 L720 72"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="670" cy="72" r="6" />
+          <circle class="mr-dot" cx="720" cy="72" r="6" /></svg
+        ><!-- /mark -->
+      </div>
+      <p class="poster__kicker">iPhone → Mac presenter remote</p>
+      <h1>Present from<br />your pocket.</h1>
+      <p class="poster__pitch">
+        Change slides with your thumb. Point with a laser that follows your hand.
+      </p>
+      <figure
+        class="mr-demo"
+        data-mr-still
+        data-tool="laser"
+        style="--aim-x: 0.627; --aim-y: 0.24"
+      ></figure>
+      <ul class="poster__chips">
+        <li><b>TAP</b> · NEXT</li>
+        <li><b>SWIPE</b> · BACK</li>
+        <li><b>HOLD</b> · LASER</li>
+        <li><b>SLIDE UP</b> · SPOTLIGHT</li>
+        <li><b>AIR MOUSE</b></li>
+      </ul>
+      <div class="poster__links">
+        <figure>
+          <div class="qr-tile" data-qr="https://github.com/MacRemote/MacRemote"></div>
+          <figcaption><small>SOURCE</small><span>github.com/MacRemote/MacRemote</span></figcaption>
+        </figure>
+        <figure>
+          <div class="qr-tile" data-qr="https://macremote.github.io/"></div>
+          <figcaption><small>WEBSITE</small><span>macremote.github.io</span></figcaption>
+        </figure>
+      </div>
+    </main>
+    <script type="module" src="assets/js/still.js"></script>
+  </body>
+</html>
