@@ -100,6 +100,13 @@
   padding: calc(var(--f-nav-clear) + var(--f-space-5)) 0 var(--f-space-6);
 }
 
+/* From 640 px the section dots sit at the right edge: keep the scene clear of them. */
+@media (min-width: 640px) {
+  .mr-hero__inner {
+    width: min(100% - 2 * var(--f-gutter) - 4rem, 78rem);
+  }
+}
+
 .mr-hero__copy h1 {
   max-width: 12ch;
   margin: 0;
@@ -166,14 +173,18 @@
   aspect-ratio: 100 / 66;
 }
 
-.mr-attract-toggle {
-  position: absolute;
-  left: 0;
-  top: calc(100% - 2.6rem);
-  z-index: 3;
+/* Pause and Play: in the flow under the scene, in the page's colors (not facet's dark media). */
+.f-media-toggle.mr-attract-toggle {
+  position: static;
+  display: flex;
+  margin: var(--f-space-3) auto 0;
+  border: 1px solid var(--f-line-2);
+  background: var(--mr-glass);
+  color: var(--f-fg);
+  backdrop-filter: none;
 }
 
-.mr-attract-toggle[hidden] {
+.f-media-toggle.mr-attract-toggle[hidden] {
   display: none;
 }
 

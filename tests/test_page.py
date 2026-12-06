@@ -66,7 +66,7 @@ def test_no_horizontal_scroll_full_page(page_at, theme, width):
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_text_contrast(page_at, theme):
-    page = page_at("/?test&noauto", theme=theme)
+    page = page_at("/?test", theme=theme)
     selectors = [
         ".mr-hero h1",
         ".mr-hero__copy p:not(.f-kicker)",
@@ -74,6 +74,8 @@ def test_text_contrast(page_at, theme):
         ".f-panel p:not(.f-kicker)",
         ".mr-step p",
         ".f-footer",
+        ".mr-nav-cta",
+        ".mr-attract-toggle",
     ]
     for sel in selectors:
         for i in range(page.locator(sel).count()):
@@ -106,3 +108,29 @@ def test_nav_fits_on_a_phone(page_at):
     nav = page.locator("nav.f-nav")
     assert nav.evaluate("n => n.scrollWidth <= n.clientWidth + 1")
     assert page.locator("nav.f-nav .mr-nav-cta").is_visible()
+
+
+def overlaps(a, b):
+    return not (
+        a["x"] + a["width"] <= b["x"]
+        or b["x"] + b["width"] <= a["x"]
+        or a["y"] + a["height"] <= b["y"]
+        or b["y"] + b["height"] <= a["y"]
+    )
+
+
+@pytest.mark.parametrize("width", [390, 860, 1280])
+def test_pause_button_clear_of_caption(page_at, width):
+    page = page_at("/?test", width=width, height=900)
+    toggle = page.locator(".mr-attract-toggle").bounding_box()
+    caption = page.locator("#demo-caption").bounding_box()
+    assert not overlaps(toggle, caption)
+
+
+@pytest.mark.parametrize("width", [1024, 1280, 1440])
+def test_section_dots_clear_of_the_phone(page_at, width):
+    page = page_at("/?test&noauto", width=width, height=800)
+    dots = page.locator("nav.f-dots").bounding_box()
+    phone = page.locator(".mr-phone").bounding_box()
+    assert dots and phone
+    assert not overlaps(dots, phone)

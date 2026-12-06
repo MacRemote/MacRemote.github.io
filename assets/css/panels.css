@@ -22,6 +22,12 @@
   padding-block: 0.3rem;
 }
 
+/* facet's nav link color is stronger than the primary button's: keep the button's own text. */
+.f-nav a.mr-nav-cta,
+.f-nav a.mr-nav-cta:hover {
+  color: var(--f-accent-contrast);
+}
+
 @media (max-width: 639px) {
   .f-nav a[href^="#"] {
     display: none;
