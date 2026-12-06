@@ -14,5 +14,7 @@ for (const figure of document.querySelectorAll("[data-mr-still]")) {
   figure.append(copy);
 }
 
+// Fonts load only once layout asks for them: wait two frames for layout, then for the fonts.
+await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 await document.fonts.ready;
 document.documentElement.dataset.ready = "";

@@ -45,7 +45,7 @@ def render(
                 page.wait_for_selector("html[data-ready]", state="attached")
                 if prepare:
                     prepare(page)
-                page.wait_for_timeout(300)
+                    page.evaluate("document.fonts.ready")
                 out.parent.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=out)
                 page.close()

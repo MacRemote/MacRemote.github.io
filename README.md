@@ -16,6 +16,7 @@ and it follows the light or dark theme of the system.
 
 - macOS with [Homebrew](https://brew.sh/)
 - [uv](https://docs.astral.sh/uv/) for the Python tools
+- [Node.js](https://nodejs.org/) for the gesture unit tests (`brew bundle` installs it)
 
 ## Commands
 
