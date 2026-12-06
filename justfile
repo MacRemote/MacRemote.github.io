@@ -36,3 +36,11 @@ check:
 test:
     node --test tests/js
     uv run pytest -q
+
+# Redraw the wordmark, the icon and the favicon, and refresh their inline copies
+marks:
+    uv run scripts/marks.py
+
+# Rebuild the Kode Mono subset (network: fetches the font license)
+fonts:
+    uv run scripts/fonts.py
