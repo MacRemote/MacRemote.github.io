@@ -33,10 +33,6 @@
   isolation: isolate;
 }
 
-.f-cover.mr-hero::after {
-  content: none;
-}
-
 /* The room: a faint dot grid that fades at the edges. */
 .mr-hero::before {
   content: "";

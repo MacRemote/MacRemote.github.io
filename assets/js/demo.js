@@ -1,0 +1,273 @@
+// The demo controller: pointer, touch and keyboard input on the drawn phone go to the gesture
+// engine; its outputs go to the scene. During a hold, the pointer is also the phone: its slow
+// movement aims the laser or the spotlight (relative, like phone motion), and the aim stays still
+// during a flick.
+
+import { PresenterEngine, demoThresholds } from "./gesture.js";
+import { Scene } from "./scene.js";
+
+/** Aim gain: moving the pointer this many slide widths moves the aim across the whole slide. */
+const AIM_GAIN = 1.1;
+const KEY_STEP = 0.04;
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const SAY = {
+  next: "Next slide",
+  previous: "Previous slide",
+  laser: "Laser on",
+  spotlight: "Spotlight",
+  locked: "Spotlight locked",
+  unlocked: "Unlocked",
+  off: "Laser off",
+  bigger: "Bigger",
+  smaller: "Smaller",
+};
+
+export function startDemo(root, { autoplay = true } = {}) {
+  const scene = new Scene(root);
+  const surface = scene.surface;
+  const engine = new PresenterEngine(demoThresholds(320), 600);
+  const off = [];
+  let pointer = null; // {id, x, y}: the pointer that holds the phone, in client pixels
+  let frame = 0;
+  let keyLaser = false;
+  let attract = null;
+  let aims = []; // the aim of the last half second: {t, u, v}
+
+  const now = () => performance.now() / 1000;
+  const local = (e) => {
+    const r = scene.surfaceRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, r };
+  };
+
+  const fit = () => {
+    const r = scene.surfaceRect();
+    if (!r.width) return;
+    engine.t = demoThresholds(r.width);
+    engine.surfaceHeight = r.height;
+  };
+  fit();
+  const resize = new ResizeObserver(fit);
+  resize.observe(surface);
+  off.push(() => resize.disconnect());
+
+  // Outputs
+
+  function apply(outputs, from) {
+    for (const o of outputs) {
+      switch (o.type) {
+        case "slide": {
+          scene.slide(scene.index + (o.dir === "next" ? 1 : -1));
+          const how = from === "up" ? "TAP" : o.dir === "next" ? "SWIPE →" : "SWIPE ←";
+          scene.label(`${how} · ${o.dir === "next" ? "NEXT" : "BACK"}`);
+          scene.say(SAY[o.dir]);
+          break;
+        }
+        case "tool":
+          scene.tool(o.tool, o.locked);
+          if (o.tool === "laser") {
+            scene.label("HOLD · LASER");
+            scene.say(SAY.laser);
+          } else if (o.tool === "spotlight") {
+            scene.label(o.locked ? "FLICK ↑ · LOCKED" : "FLICK ↑ · SPOTLIGHT");
+            scene.say(o.locked ? SAY.locked : SAY.spotlight);
+          } else {
+            const unlock = from === "up";
+            scene.label(unlock ? "TAP · UNLOCKED" : "");
+            scene.say(unlock ? SAY.unlocked : SAY.off);
+          }
+          break;
+        case "resize":
+          scene.size(scene.level + o.steps);
+          scene.label(`SIZE ${scene.level + 1} / 10`);
+          scene.say(o.steps > 0 ? SAY.bigger : SAY.smaller);
+          break;
+        case "haptic":
+          scene.haptic(o.kind);
+          navigator.vibrate?.(o.kind === "strong" ? 18 : 8);
+          break;
+        case "hint":
+          scene.hint(o.hint);
+          break;
+      }
+    }
+  }
+
+  function loop() {
+    frame = 0;
+    if (!engine.isTracking) return;
+    apply(engine.tick(now()), "tick");
+    frame = requestAnimationFrame(loop);
+  }
+
+  // Pointer
+
+  function down(e) {
+    if (pointer || e.button > 0) return;
+    attract?.interrupt();
+    e.preventDefault();
+    surface.setPointerCapture(e.pointerId);
+    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    const p = local(e);
+    scene.thumb(p.x, p.y);
+    aims = [{ t: now(), u: scene.u, v: scene.v }];
+    apply(engine.down(p.x, p.y, now()), "down");
+    if (!frame) frame = requestAnimationFrame(loop);
+  }
+
+  function move(e) {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    const p = local(e);
+    const inside = p.x >= 0 && p.y >= 0 && p.x <= p.r.width && p.y <= p.r.height;
+    scene.thumb(inside ? p.x : null, p.y);
+    const dx = e.clientX - pointer.x;
+    const dy = e.clientY - pointer.y;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    const t = now();
+    const wasSliding = engine.isSliding;
+    apply(engine.move(p.x, p.y, t), "move");
+    if (!engine.tool || engine.phase.kind !== "holding") return;
+    if (engine.isSliding) {
+      // A flick is the thumb, not the phone: the aim goes back to where the flick started.
+      if (!wasSliding) {
+        const from = aims.findLast((a) => a.t <= engine.slideStartedAt) ?? aims[0];
+        if (from) scene.aim(from.u, from.v);
+      }
+      return;
+    }
+    const s = scene.slideRect();
+    scene.aim(scene.u + (dx / s.width) * AIM_GAIN, scene.v + (dy / s.height) * AIM_GAIN);
+    aims.push({ t, u: scene.u, v: scene.v });
+    aims = aims.filter((a) => t - a.t < 0.5);
+  }
+
+  function up(e) {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    const p = local(e);
+    const from = engine.phase.kind === "holding" ? "release" : "up";
+    pointer = null;
+    scene.thumb(null);
+    apply(e.type === "pointercancel" ? engine.cancel(now()) : engine.up(p.x, p.y, now()), from);
+    attract?.idle();
+  }
+
+  surface.addEventListener("pointerdown", down);
+  surface.addEventListener("pointermove", move);
+  surface.addEventListener("pointerup", up);
+  surface.addEventListener("pointercancel", up);
+  // A long press must not open a menu or select text.
+  surface.addEventListener("contextmenu", (e) => e.preventDefault());
+  off.push(() => {
+    surface.removeEventListener("pointerdown", down);
+    surface.removeEventListener("pointermove", move);
+    surface.removeEventListener("pointerup", up);
+    surface.removeEventListener("pointercancel", up);
+  });
+
+  // Keyboard: arrows and Space change slides; hold L for the laser (arrows aim while it is on);
+  // S locks or unlocks the spotlight; + and - resize.
+
+  function keydown(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    attract?.interrupt();
+    const key = e.key.toLowerCase();
+    const aiming = keyLaser || engine.locked;
+    if (aiming && key.startsWith("arrow")) {
+      const d = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[
+        key
+      ];
+      scene.aim(scene.u + d[0] * KEY_STEP, scene.v + d[1] * KEY_STEP);
+    } else if (key === "arrowright" || key === " " || key === "pagedown") {
+      apply(
+        [
+          { type: "slide", dir: "next" },
+          { type: "haptic", kind: "tick" },
+        ],
+        "up",
+      );
+    } else if (key === "arrowleft" || key === "pageup") {
+      apply(
+        [
+          { type: "slide", dir: "previous" },
+          { type: "haptic", kind: "tick" },
+        ],
+        "up",
+      );
+    } else if (key === "l" && !e.repeat && !engine.locked) {
+      keyLaser = true;
+      apply(
+        [
+          { type: "tool", tool: "laser", locked: false },
+          { type: "haptic", kind: "toolOn" },
+        ],
+        "key",
+      );
+    } else if (key === "s" && !e.repeat) {
+      if (engine.locked) {
+        engine.reset();
+        apply([{ type: "tool", tool: null, locked: false }], "up");
+      } else {
+        apply(engine.lock(), "key");
+      }
+    } else if (key === "+" || key === "=" || key === "-") {
+      apply([{ type: "resize", steps: key === "-" ? -1 : 1 }], "key");
+    } else {
+      return;
+    }
+    e.preventDefault();
+  }
+
+  function keyup(e) {
+    if (e.key.toLowerCase() !== "l" || !keyLaser) return;
+    keyLaser = false;
+    apply([{ type: "tool", tool: null, locked: false }], "release");
+    attract?.idle();
+  }
+
+  root.addEventListener("keydown", keydown);
+  root.addEventListener("keyup", keyup);
+  off.push(() => {
+    root.removeEventListener("keydown", keydown);
+    root.removeEventListener("keyup", keyup);
+  });
+
+  // The live link line: a small jitter, like a real link.
+  if (!still()) {
+    const id = setInterval(() => {
+      if (!document.hidden) scene.ping(7 + Math.floor(Math.random() * 6));
+    }, 1300);
+    off.push(() => clearInterval(id));
+  }
+
+  const demo = {
+    engine,
+    scene,
+    /** Hands the scene to the attract loop (Task 6). */
+    useAttract(a) {
+      attract = a;
+    },
+    stopAttract() {
+      attract?.interrupt();
+    },
+    /** Clears the gesture state: the attract loop calls it before it drives the scene. */
+    resetInput() {
+      engine.reset();
+      pointer = null;
+      keyLaser = false;
+    },
+    destroy() {
+      cancelAnimationFrame(frame);
+      off.forEach((f) => f());
+    },
+  };
+  void autoplay;
+  return demo;
+}
+
+const root = document.getElementById("demo");
+if (root) {
+  const params = new URLSearchParams(location.search);
+  const demo = startDemo(root, { autoplay: !params.has("noauto") });
+  if (params.has("test")) window.__mrDemo = demo;
+}

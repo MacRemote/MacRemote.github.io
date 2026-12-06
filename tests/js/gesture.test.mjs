@@ -222,3 +222,61 @@ test("scaled thresholds follow the drawn surface width, with a floor for taps", 
   assert.equal(half.edgeZone, APP.edgeZone);
   assert.equal(scaledThresholds(390).slop, 10);
 });
+
+test("demo thresholds: taps and swipes scale, flicks need pointer speed, no edge zone", async () => {
+  const { demoThresholds } = await import("../../assets/js/gesture.js");
+  const t = demoThresholds(195);
+  assert.equal(t.swipeDistance, 20);
+  assert.equal(t.slop, 6);
+  assert.equal(t.slideStart, 80);
+  assert.equal(t.slideWindow, 0.12);
+  assert.equal(t.toolDistance, 60);
+  assert.equal(t.resizeStep, 48);
+  assert.equal(t.restDistance, 12);
+  assert.equal(t.edgeZone, -Infinity);
+});
+
+test("demo: aiming at mouse speed is not a flick; a fast flick up twice locks", async () => {
+  const { demoThresholds } = await import("../../assets/js/gesture.js");
+  const e = new PresenterEngine(demoThresholds(170), 300);
+  e.down(100, 150, 0);
+  e.tick(0.31);
+  // 300 px/s, 10 ms steps, for half a second: aiming, not a flick.
+  let t = 0.31;
+  for (let i = 1; i <= 50; i++) {
+    t += 0.01;
+    assert.deepEqual(tools(e.move(100 + 3 * i, 150 - i, t)), []);
+  }
+  assert.equal(e.tool, "laser");
+  // A flick up at 1500 px/s turns the spotlight on and freezes the aim.
+  let y = 100;
+  let out = [];
+  for (let i = 0; i < 10; i++) {
+    t += 0.01;
+    y -= 15;
+    out.push(...e.move(250, y, t));
+  }
+  assert.deepEqual(tools(out), [
+    { type: "tool", tool: "spotlight", locked: false },
+    { type: "tool", tool: "spotlight", locked: true },
+  ]);
+});
+
+test("lock() locks the spotlight; a tap then unlocks", () => {
+  const e = engine();
+  assert.deepEqual(e.lock(), [
+    { type: "tool", tool: "spotlight", locked: true },
+    { type: "haptic", kind: "strong" },
+  ]);
+  assert.equal(e.locked, true);
+  e.down(100, 300, 1);
+  assert.deepEqual(e.up(100, 300, 1.1)[0], { type: "tool", tool: null, locked: false });
+});
+
+test("slideStartedAt is the time of the point the flick counts from", () => {
+  const e = holding(100, 400);
+  assert.equal(e.slideStartedAt, null);
+  e.move(100, 385, 0.4);
+  e.move(100, 330, 0.45);
+  assert.equal(e.slideStartedAt, 0.31);
+});

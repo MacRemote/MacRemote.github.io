@@ -49,6 +49,26 @@ export function scaledThresholds(surfaceWidth) {
   return t;
 }
 
+/**
+ * The limits for the web demo. Taps, swipes and holds happen on the drawn phone screen, so they
+ * scale with it. During a hold, one pointer is both the phone (slow movement aims) and the thumb
+ * (a flick changes the tool), and it moves over the whole demo: a flick needs pointer speed
+ * (80 px within 0.12 s), a slowed pointer counts as a rest, and there is no edge zone. A second
+ * flick up, or one long flick, locks the spotlight.
+ */
+export function demoThresholds(surfaceWidth) {
+  return {
+    ...scaledThresholds(surfaceWidth),
+    slideStart: 80,
+    slideWindow: 0.12,
+    toolDistance: 60,
+    resizeStep: 48,
+    restDistance: 12,
+    restDuration: 0.15,
+    edgeZone: -Infinity,
+  };
+}
+
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class PresenterEngine {
@@ -71,6 +91,11 @@ export class PresenterEngine {
     return this.phase.kind === "holding" && this.phase.axis !== null;
   }
 
+  /** The time of the point that the current slide counts from, or null without a slide. */
+  get slideStartedAt() {
+    return this.isSliding ? this.phase.slideFrom : null;
+  }
+
   get tool() {
     return this.lockedTool ?? this.currentTool;
   }
@@ -81,6 +106,16 @@ export class PresenterEngine {
 
   get isTracking() {
     return this.tracking;
+  }
+
+  /** Locks the spotlight without a gesture (the demo's keyboard path). */
+  lock() {
+    this.lockedTool = "spotlight";
+    this.currentTool = "spotlight";
+    return [
+      { type: "tool", tool: "spotlight", locked: true },
+      { type: "haptic", kind: "strong" },
+    ];
   }
 
   down(x, y, time) {
@@ -211,6 +246,7 @@ export class PresenterEngine {
       }
       const start = hold.recent[0].p;
       if (distance(p, start) <= this.t.slideStart) return [];
+      hold.slideFrom = hold.recent[0].time;
       hold.origin = { ...start };
       hold.recent = [];
       const dx = p.x - start.x;
