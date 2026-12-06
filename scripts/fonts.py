@@ -20,8 +20,13 @@ SOURCE = (
 )
 OUT = ROOT / "assets" / "fonts"
 OFL_URL = "https://raw.githubusercontent.com/isaozler/kode-mono/main/OFL.txt"
-# Basic Latin, the middle dot, bullets, arrows, the stopwatch and the times sign.
-UNICODES = [*range(0x20, 0x7F), 0xB7, 0xD7, 0x2022, 0x25CF, 0x2190, 0x2191, 0x2192, 0x2193, 0x23F1]
+# Basic Latin, the middle dot, the times sign, the minus sign, the ellipsis, the bullet and arrows.
+# tests/test_assets.py checks that every character the page draws in Kode Mono is here.
+UNICODES = [
+    *range(0x20, 0x7F),
+    *(0xB7, 0xD7, 0x2212, 0x2026, 0x2022),
+    *(0x2190, 0x2191, 0x2192, 0x2193),
+]
 
 
 def main() -> None:

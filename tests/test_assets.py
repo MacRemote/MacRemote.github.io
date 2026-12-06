@@ -30,3 +30,24 @@ def test_icon_and_touch_icon():
 def test_kode_mono_subset():
     assert (ROOT / "assets/fonts/kode-mono-latin.woff2").stat().st_size < 60_000
     assert "SIL Open Font License" in (ROOT / "assets/fonts/OFL.txt").read_text()
+
+
+def test_kode_mono_covers_every_mono_character(page_at):
+    """Each character drawn in Kode Mono (page text and the demo's labels) is in the subset."""
+    import re
+
+    from fontTools.ttLib import TTFont
+
+    cmap = TTFont(ROOT / "assets/fonts/kode-mono-latin.woff2").getBestCmap()
+    page = page_at("/?test&noauto")
+    text = page.evaluate(
+        """[...document.querySelectorAll('body *')]
+             .filter(e => getComputedStyle(e).fontFamily.startsWith('"Kode Mono"'))
+             .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(''))
+             .join('')"""
+    )
+    for name in ["attract.js", "demo.js"]:
+        source = (ROOT / "assets/js" / name).read_text()
+        text += "".join(re.findall(r'label\(\s*[`"]([^`"]*)[`"]', source))
+    missing = sorted({c for c in text if not c.isspace() and ord(c) not in cmap})
+    assert missing == []
