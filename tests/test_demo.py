@@ -68,7 +68,10 @@ def test_flick_up_spotlight_keeps_aim(page_at):
     assert abs(after[0] - aim[0]) < 0.02 and abs(after[1] - aim[1]) < 0.02
 
 
-def touch_scroll(page, x, y, distance=600):
+def touch_scroll(page, x, y, distance=300):
+    """Scroll by touch from (x, y). Snap is off, so the result shows touch-action alone: mandatory
+    snap would move the page again after the gesture, and it does so differently per platform."""
+    page.evaluate("document.documentElement.style.scrollSnapType = 'none'")
     cdp = page.context.new_cdp_session(page)
     cdp.send(
         "Input.synthesizeScrollGesture",
@@ -81,7 +84,7 @@ def touch_scroll(page, x, y, distance=600):
 def test_touch_outside_phone_scrolls_page(page_at):
     page = page_at("/?test&noauto", width=390, height=844, touch=True)
     box = page.locator(".mr-mac").bounding_box()
-    assert touch_scroll(page, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2) >= 300
+    assert touch_scroll(page, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2) >= 150
 
 
 def test_touch_on_phone_screen_does_not_scroll(page_at):
