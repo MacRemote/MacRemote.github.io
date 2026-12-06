@@ -34,7 +34,7 @@ check:
 
 # Run the unit tests and the browser checks
 test:
-    node --test tests/js
+    node --test "tests/js/*.test.mjs"
     uv run pytest -q
 
 # Redraw the wordmark, the icon and the favicon, and refresh their inline copies
