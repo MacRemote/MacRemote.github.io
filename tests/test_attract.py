@@ -79,3 +79,13 @@ def test_unhandled_keys_do_not_stop_the_loop(page_at):
     page.keyboard.press("Tab")
     page.wait_for_timeout(100)
     assert state(page, "running") is True
+
+
+def test_pause_button_says_its_action_once(page_at):
+    # The label alone tells the state (Pause / Play); aria-pressed would say it twice.
+    page = page_at("/?test")
+    toggle = page.locator("[data-mr-attract-toggle]")
+    assert toggle.get_attribute("aria-pressed") is None
+    toggle.click()
+    assert toggle.inner_text() == "Play"
+    assert toggle.get_attribute("aria-pressed") is None

@@ -68,17 +68,29 @@ def test_flick_up_spotlight_keeps_aim(page_at):
     assert abs(after[0] - aim[0]) < 0.02 and abs(after[1] - aim[1]) < 0.02
 
 
-def test_touch_outside_phone_scrolls_page(page_at):
-    page = page_at("/?test&noauto", width=390, height=844, touch=True)
-    box = page.locator(".mr-mac").bounding_box()
-    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+def touch_scroll(page, x, y, distance=600):
     cdp = page.context.new_cdp_session(page)
     cdp.send(
         "Input.synthesizeScrollGesture",
-        {"x": x, "y": y, "yDistance": -300, "gestureSourceType": "touch", "speed": 800},
+        {"x": x, "y": y, "yDistance": -distance, "gestureSourceType": "touch", "speed": 800},
     )
-    page.wait_for_timeout(300)
-    assert page.evaluate("scrollY") > 0
+    page.wait_for_timeout(600)
+    return page.evaluate("scrollY")
+
+
+def test_touch_outside_phone_scrolls_page(page_at):
+    page = page_at("/?test&noauto", width=390, height=844, touch=True)
+    box = page.locator(".mr-mac").bounding_box()
+    assert touch_scroll(page, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2) >= 300
+
+
+def test_touch_on_phone_screen_does_not_scroll(page_at):
+    page = page_at("/?test&noauto", width=390, height=844, touch=True)
+    page.locator("[data-part=surface]").scroll_into_view_if_needed()
+    start = page.evaluate("scrollY")
+    box = page.locator("[data-part=surface]").bounding_box()
+    end = touch_scroll(page, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    assert abs(end - start) < 30
 
 
 def test_keyboard_path(page_at):
@@ -149,3 +161,37 @@ def test_reduced_motion_first_tap_clears_the_still_laser(page_at):
     page.mouse.up()
     page.wait_for_timeout(300)
     assert not page.locator("[data-part=laser]").is_visible()
+
+
+def test_keyboard_lock_survives_releasing_the_laser_key(page_at):
+    # Hold L, press S to lock the spotlight, release L: the spotlight stays on, locked.
+    page = page_at("/?test&noauto")
+    page.evaluate("window.__mrDemo.scene.clear()")
+    page.locator("#demo").focus()
+    page.keyboard.down("l")
+    page.keyboard.press("s")
+    page.keyboard.up("l")
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__mrDemo.engine.locked") is True
+    assert page.locator("[data-part=spot]").is_visible()
+    # Arrows aim the locked spotlight; S unlocks it.
+    page.keyboard.press("s")
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__mrDemo.engine.locked") is False
+    assert not page.locator("[data-part=spot]").is_visible()
+
+
+def test_aim_reads_layout_once_not_every_frame(page_at):
+    page = page_at("/?test&noauto")
+    reads = page.evaluate(
+        """() => {
+          let n = 0;
+          const orig = Element.prototype.getBoundingClientRect;
+          Element.prototype.getBoundingClientRect = function () { n++; return orig.call(this); };
+          const s = window.__mrDemo.scene;
+          for (let i = 0; i < 50; i++) s.aim(0.3 + i * 0.005, 0.4);
+          Element.prototype.getBoundingClientRect = orig;
+          return n;
+        }"""
+    )
+    assert reads <= 6, reads

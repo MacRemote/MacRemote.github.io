@@ -57,7 +57,10 @@ export function startDemo(root, { autoplay = true } = {}) {
   fit();
   const resize = new ResizeObserver(fit);
   resize.observe(surface);
-  off.push(() => resize.disconnect());
+  off.push(
+    () => resize.disconnect(),
+    () => scene.resize.disconnect(),
+  );
 
   // Outputs
 
@@ -288,7 +291,8 @@ export function startDemo(root, { autoplay = true } = {}) {
 
   function releaseKeyLaser() {
     keyLaser = false;
-    apply([{ type: "tool", tool: null, locked: false }], "release");
+    // A spotlight locked with S stays on, as a locked tool stays on when the thumb lifts.
+    if (!engine.locked) apply([{ type: "tool", tool: null, locked: false }], "release");
     attract?.idle();
   }
 
@@ -342,8 +346,8 @@ export function startDemo(root, { autoplay = true } = {}) {
       const press = () => {
         const paused = !attract.userPaused;
         attract.setUserPaused(paused);
+        // The label says the action; a pressed state would say it a second time.
         toggle.textContent = paused ? "Play" : "Pause";
-        toggle.setAttribute("aria-pressed", String(paused));
       };
       toggle.addEventListener("click", press);
       off.push(() => toggle.removeEventListener("click", press));

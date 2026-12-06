@@ -44,6 +44,12 @@ export class Scene {
     this.points = [];
     this.trailFrame = 0;
     this.timerStart = null;
+    // Layout read once and kept until a resize: the slide's place in the hero, the stage width and
+    // the trail canvas size. aim() then never forces a layout in an animation frame.
+    this.geometry = null;
+    this.resize = new ResizeObserver(() => (this.geometry = null));
+    this.resize.observe(root);
+    if (this.hero) this.resize.observe(this.hero);
     this.u = Number(getComputedStyle(root).getPropertyValue("--aim-x")) || 0.5;
     this.v = Number(getComputedStyle(root).getPropertyValue("--aim-y")) || 0.5;
     this.#showSize();
@@ -201,16 +207,31 @@ export class Scene {
     const tool = this.root.dataset.tool;
     if (tool) this.hero.dataset.tool = tool;
     else delete this.hero.dataset.tool;
-    const h = this.hero.getBoundingClientRect();
-    const s = this.slideRect();
-    if (!s.width) return;
-    const x = s.left - h.left + this.u * s.width;
-    const y = s.top - h.top + this.v * s.height;
+    const g = this.#geometry();
+    if (!g.width) return;
+    const x = g.left + this.u * g.width;
+    const y = g.top + this.v * g.height;
     this.hero.style.setProperty("--spill-x", `${x.toFixed(1)}px`);
     this.hero.style.setProperty("--spill-y", `${y.toFixed(1)}px`);
-    const stage = this.root.querySelector(".mr-stage").getBoundingClientRect().width;
-    const spot = (stage / 100) * 9 * (0.6 + this.level * 0.1);
+    const spot = (g.stage / 100) * 9 * (0.6 + this.level * 0.1);
     this.hero.style.setProperty("--spill-r", `${spot.toFixed(1)}px`);
+  }
+
+  /** The cached layout; offsets are hero-relative, so scrolling does not change them. */
+  #geometry() {
+    if (this.geometry?.width) return this.geometry;
+    const h = (this.hero ?? this.root).getBoundingClientRect();
+    const s = this.slideRect();
+    this.geometry = {
+      left: s.left - h.left,
+      top: s.top - h.top,
+      width: s.width,
+      height: s.height,
+      stage: this.root.querySelector(".mr-stage").getBoundingClientRect().width,
+      canvasWidth: this.trail.clientWidth,
+      canvasHeight: this.trail.clientHeight,
+    };
+    return this.geometry;
   }
 
   #startTimer() {
@@ -238,8 +259,9 @@ export class Scene {
       const ctx = c.getContext("2d");
       if (!ctx) return;
       const dpr = devicePixelRatio || 1;
-      const w = Math.round(c.clientWidth * dpr);
-      const h = Math.round(c.clientHeight * dpr);
+      const g = this.#geometry();
+      const w = Math.round(g.canvasWidth * dpr);
+      const h = Math.round(g.canvasHeight * dpr);
       if (c.width !== w || c.height !== h) {
         c.width = w;
         c.height = h;
