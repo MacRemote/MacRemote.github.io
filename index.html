@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/facet.css" />
     <link rel="stylesheet" href="assets/css/site.css" />
     <link rel="stylesheet" href="assets/css/demo.css" />
+    <link rel="stylesheet" href="assets/css/panels.css" />
     <script
       type="module"
       src="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/js/facet.js"
@@ -21,8 +22,360 @@
   </head>
   <body>
     <nav class="f-nav f-nav--fixed f-nav--over" aria-label="Site" data-f-nav-cover="#cover">
-      <a class="f-nav__brand" href="/">MacRemote</a><a href="#gestures">Features</a
-      ><a href="#how">How it works</a>
+      <a class="f-nav__brand mr-brand" href="/" aria-label="MacRemote home"
+        ><!-- mark:icon:nav --><svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mr-icon"
+          viewBox="-8 -8 88 88"
+          role="img"
+          aria-label="MacRemote"
+        >
+          <mask id="nav-ic-cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="88" height="88">
+            <rect x="-8" y="-8" width="88" height="88" fill="#fff" />
+            <path
+              d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+              fill="none"
+              stroke="#000"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </mask>
+          <path
+            class="mr-frame"
+            d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+            fill="none"
+            stroke-width="10.2"
+            stroke-linejoin="round"
+            mask="url(#nav-ic-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M50 22 L64 8"
+            fill="none"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="50" cy="22" r="4" />
+          <circle class="mr-dot" cx="64" cy="8" r="4" />
+          <circle class="mr-center" cx="36" cy="36" r="7.5" /></svg
+        ><!-- /mark --><!-- mark:wordmark-bold:nav --><svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mr-wordmark"
+          viewBox="-11 -11 742 94"
+          role="img"
+          aria-label="MacRemote"
+        >
+          <mask id="nav-wm-cut" maskUnits="userSpaceOnUse" x="-11" y="-11" width="742" height="94">
+            <rect x="-11" y="-11" width="742" height="94" fill="#fff" />
+            <path
+              d="M0 72 L0 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M64 72 L64 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M84 72 L109 6"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M119 6 L144 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M226 2 L182 2 Q166 2 166 18 L166 54 Q166 70 182 70 L226 70"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M246 72 L246 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M292 48 L308 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M328 0 L328 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M410 72 L410 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M474 72 L474 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M528 0 L540 0 Q556 0 556 16 L556 56 Q556 72 540 72 L508 72 Q492 72 492 56 L492 16 Q492 0 508 0"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M606 14 L606 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M656 0 L656 72"
+              fill="none"
+              stroke="#000"
+              stroke-width="7.5"
+              stroke-linejoin="round"
+            />
+          </mask>
+          <path
+            class="mr-frame"
+            d="M0 72 L0 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M64 72 L64 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M17.28 10 L32 34 L46.72 10"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="17.28" cy="10" r="6" />
+          <circle class="mr-dot" cx="46.72" cy="10" r="6" />
+          <path
+            class="mr-frame"
+            d="M84 72 L109 6"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M119 6 L144 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M102.85 46 L125.15 46"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="102.85" cy="46" r="6" />
+          <circle class="mr-dot" cx="125.15" cy="46" r="6" />
+          <path
+            class="mr-frame"
+            d="M226 2 L182 2 Q166 2 166 18 L166 54 Q166 70 182 70 L226 70"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M246 72 L246 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M260 0 L294 0 Q310 0 310 16 L310 20 Q310 36 294 36 L260 36"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="260" cy="0" r="6" />
+          <circle class="mr-dot" cx="260" cy="36" r="6" />
+          <path
+            class="mr-frame"
+            d="M292 48 L308 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M328 0 L328 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M342 0 L392 0"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="342" cy="0" r="6" />
+          <circle class="mr-dot" cx="392" cy="0" r="6" />
+          <path
+            class="mr-detail"
+            d="M342 36 L384 36"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="342" cy="36" r="6" />
+          <circle class="mr-dot" cx="384" cy="36" r="6" />
+          <path
+            class="mr-detail"
+            d="M342 72 L392 72"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="342" cy="72" r="6" />
+          <circle class="mr-dot" cx="392" cy="72" r="6" />
+          <path
+            class="mr-frame"
+            d="M410 72 L410 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M474 72 L474 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M427.28 10 L442 34 L456.72 10"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="427.28" cy="10" r="6" />
+          <circle class="mr-dot" cx="456.72" cy="10" r="6" />
+          <path
+            class="mr-frame"
+            d="M528 0 L540 0 Q556 0 556 16 L556 56 Q556 72 540 72 L508 72 Q492 72 492 56 L492 16 Q492 0 508 0"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M574 0 L638 0"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="574" cy="0" r="6" />
+          <circle class="mr-dot" cx="638" cy="0" r="6" />
+          <path
+            class="mr-frame"
+            d="M606 14 L606 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-frame"
+            d="M656 0 L656 72"
+            fill="none"
+            stroke-width="18.5"
+            stroke-linejoin="round"
+            mask="url(#nav-wm-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M670 0 L720 0"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="670" cy="0" r="6" />
+          <circle class="mr-dot" cx="720" cy="0" r="6" />
+          <path
+            class="mr-detail"
+            d="M670 36 L712 36"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="670" cy="36" r="6" />
+          <circle class="mr-dot" cx="712" cy="36" r="6" />
+          <path
+            class="mr-detail"
+            d="M670 72 L720 72"
+            fill="none"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="670" cy="72" r="6" />
+          <circle class="mr-dot" cx="720" cy="72" r="6" /></svg
+        ><!-- /mark --></a
+      ><a href="#gestures">Features</a><a href="#how">How it works</a>
       <button class="f-theme-toggle" data-f-theme-toggle type="button">Auto</button>
       <a class="f-btn f-btn--primary mr-nav-cta" href="https://github.com/MacRemote/MacRemote"
         >GitHub ↗</a
@@ -71,7 +424,7 @@
                       aria-label="MacRemote"
                     >
                       <mask
-                        id="slide-cut"
+                        id="slide-wm-cut"
                         maskUnits="userSpaceOnUse"
                         x="-8"
                         y="-8"
@@ -177,7 +530,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-frame"
@@ -185,7 +538,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -203,7 +556,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-frame"
@@ -211,7 +564,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -229,7 +582,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-frame"
@@ -237,7 +590,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -255,7 +608,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-frame"
@@ -263,7 +616,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -301,7 +654,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-frame"
@@ -309,7 +662,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -327,7 +680,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -345,7 +698,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-frame"
@@ -353,7 +706,7 @@
                         fill="none"
                         stroke-width="9.8"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-wm-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -423,7 +776,7 @@
                       aria-label="MacRemote"
                     >
                       <mask
-                        id="slide-cut"
+                        id="slide-ic-cut"
                         maskUnits="userSpaceOnUse"
                         x="-8"
                         y="-8"
@@ -445,7 +798,7 @@
                         fill="none"
                         stroke-width="10.2"
                         stroke-linejoin="round"
-                        mask="url(#slide-cut)"
+                        mask="url(#slide-ic-cut)"
                       />
                       <path
                         class="mr-detail"
@@ -522,10 +875,240 @@
       </div>
     </header>
 
-    <main id="main"></main>
+    <nav class="f-dots" aria-label="Sections"></nav>
 
-    <footer class="f-footer">
-      <span>© 2026 MacRemote · MIT License</span>
-    </footer>
+    <main class="f-panels" id="main" data-f-panels>
+      <section class="f-panel f-panel--plain mr-panel" id="gestures">
+        <div class="mr-feature">
+          <div class="mr-feature__copy">
+            <p class="f-kicker f-reveal">Presenter</p>
+            <h2 class="f-reveal">One thumb. Any spot. No glance.</h2>
+            <p class="f-reveal">
+              Tap anywhere on the screen for the next slide. Swipe right to go on, swipe left to go
+              back. Each action plays a haptic, so you feel it while you look at the audience. A
+              palm or a second finger does nothing.
+            </p>
+          </div>
+          <div class="mr-art mr-art--gestures f-reveal" aria-hidden="true">
+            <div class="mr-art__track">
+              <div class="mr-art__strip"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="mr-art__pad">
+              <span class="mr-art__ring"></span>
+              <span class="mr-art__finger"></span>
+              <span class="mr-art__tag mr-mono">TAP · NEXT</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain mr-panel" id="laser">
+        <div class="mr-feature mr-feature--flip">
+          <div class="mr-feature__copy">
+            <p class="f-kicker f-reveal">Laser &amp; Spotlight</p>
+            <h2 class="f-reveal">Point without a pointer.</h2>
+            <p class="f-reveal">
+              Hold your thumb down and a laser follows your hand. Slide up for a spotlight that dims
+              the rest of the slide. Slide into the top edge to lock it, and slide sideways to make
+              it bigger or smaller. You change tools without a look.
+            </p>
+            <p class="mr-tip f-reveal">
+              In Zoom, Meet or Teams, share the entire screen. A single shared window does not show
+              the overlay.
+            </p>
+          </div>
+          <div class="mr-art mr-art--laser f-reveal" aria-hidden="true">
+            <div class="mr-art__screen">
+              <span class="mr-art__line"></span><span class="mr-art__line"></span
+              ><span class="mr-art__line is-short"></span>
+              <span class="mr-art__dot"></span>
+              <span class="mr-art__spot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain mr-panel" id="air-mouse">
+        <div class="mr-feature">
+          <div class="mr-feature__copy">
+            <p class="f-kicker f-reveal">Air Mouse</p>
+            <h2 class="f-reveal">And when you must click.</h2>
+            <p class="f-reveal">
+              Switch to Air Mouse to move the real cursor. Hold and move the phone to aim, tap to
+              click, slide to scroll, and double-tap and hold to drag. Switch back with one button.
+            </p>
+          </div>
+          <div class="mr-art mr-art--mouse f-reveal" aria-hidden="true">
+            <div class="mr-art__window">
+              <span class="mr-art__bar"><i></i><i></i><i></i></span>
+              <span class="mr-art__list"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="mr-art__button">Join</span>
+              <svg class="mr-art__cursor" viewBox="0 0 16 22">
+                <path d="M1 1 L1 17 L5 13 L8 20 L11 19 L8 12 L14 12 Z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain mr-panel" id="pairing">
+        <div class="mr-feature mr-feature--flip">
+          <div class="mr-feature__copy">
+            <p class="f-kicker f-reveal">Safe pairing</p>
+            <h2 class="f-reveal">It pairs only when you ask.</h2>
+            <p class="f-reveal">
+              The Mac takes pairing requests only while you choose Pair New iPhone. Both screens
+              show the same 6-digit code, and nothing pairs until you click Allow. No phone in the
+              room can interrupt your talk.
+            </p>
+          </div>
+          <div class="mr-art mr-art--pair f-reveal" aria-hidden="true">
+            <div class="mr-art__alert">
+              <span class="mr-art__title">“Ana’s iPhone” wants to control this Mac.</span>
+              <span class="mr-art__code mr-mono">482 913</span>
+              <span class="mr-art__actions"><i>Don’t Allow</i><i class="is-allow">Allow</i></span>
+            </div>
+            <div class="mr-art__phone">
+              <span class="mr-art__small mr-mono">CONFIRM ON THE MAC</span>
+              <span class="mr-art__code mr-mono">482 913</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain mr-panel" id="wifi">
+        <div class="mr-feature">
+          <div class="mr-feature__copy">
+            <p class="f-kicker f-reveal">Any network</p>
+            <h2 class="f-reveal">Works on venue Wi-Fi.</h2>
+            <p class="f-reveal">
+              Conference Wi-Fi often stops devices from seeing each other. Then MacRemote connects
+              over peer-to-peer Wi-Fi, with no router in the middle. Pointer motion also has a
+              second path over Bluetooth LE, so the laser stays smooth.
+            </p>
+          </div>
+          <div class="mr-art mr-art--net f-reveal" aria-hidden="true">
+            <span class="mr-art__device mr-mono">iPhone</span>
+            <div class="mr-art__links">
+              <span class="mr-art__router mr-mono">VENUE WI-FI ✕</span>
+              <span class="mr-art__link is-main"
+                ><i></i><i></i><i></i><b class="mr-mono">PEER-TO-PEER WI-FI</b></span
+              >
+              <span class="mr-art__link is-ble"
+                ><i></i><i></i><b class="mr-mono">BLUETOOTH · MOTION</b></span
+              >
+            </div>
+            <span class="mr-art__device mr-mono">Mac</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain mr-panel" id="private">
+        <div class="mr-feature mr-feature--flip">
+          <div class="mr-feature__copy">
+            <p class="f-kicker f-reveal">Private by design</p>
+            <h2 class="f-reveal">Between your phone and your Mac.</h2>
+            <p class="f-reveal">
+              No account, no cloud, no tracking. The session is encrypted and bound to the pair you
+              allowed. The code is open source under the MIT License, so you can read every line.
+            </p>
+          </div>
+          <div class="mr-art mr-art--private f-reveal" aria-hidden="true">
+            <span class="mr-art__cloud">☁</span>
+            <span class="mr-art__loop"></span>
+            <span class="mr-art__node mr-mono is-a">iPhone</span>
+            <span class="mr-art__node mr-mono is-b">Mac</span>
+            <span class="mr-art__lock"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain mr-panel" id="how">
+        <div class="mr-how">
+          <p class="f-kicker f-reveal">How it works</p>
+          <h2 class="f-reveal">Ready in a minute.</h2>
+          <ol class="mr-steps">
+            <li class="mr-step f-reveal">
+              <span class="mr-step__n mr-mono">01</span>
+              <h3>Install on your Mac</h3>
+              <p>
+                MacRemote lives in the menu bar. Allow Accessibility access, so that it can send
+                slide keys and move the cursor.
+              </p>
+            </li>
+            <li class="mr-step f-reveal">
+              <span class="mr-step__n mr-mono">02</span>
+              <h3>Pair your iPhone</h3>
+              <p>
+                Choose Pair New iPhone on the Mac, open the app on your phone, and match the code.
+              </p>
+            </li>
+            <li class="mr-step f-reveal">
+              <span class="mr-step__n mr-mono">03</span>
+              <h3>Present</h3>
+              <p>Next time, the phone connects by itself. Open your slides and take the stage.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="f-panel f-panel--plain f-panel--end mr-panel" id="get">
+        <div class="f-panel__copy">
+          <!-- mark:icon:end --><svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="mr-icon"
+            viewBox="-8 -8 88 88"
+            role="img"
+            aria-label="MacRemote"
+          >
+            <mask id="end-ic-cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="88" height="88">
+              <rect x="-8" y="-8" width="88" height="88" fill="#fff" />
+              <path
+                d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+                fill="none"
+                stroke="#000"
+                stroke-width="5"
+                stroke-linejoin="round"
+              />
+            </mask>
+            <path
+              class="mr-frame"
+              d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+              fill="none"
+              stroke-width="10.2"
+              stroke-linejoin="round"
+              mask="url(#end-ic-cut)"
+            />
+            <path
+              class="mr-detail"
+              d="M50 22 L64 8"
+              fill="none"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="mr-dot" cx="50" cy="22" r="4" />
+            <circle class="mr-dot" cx="64" cy="8" r="4" />
+            <circle class="mr-center" cx="36" cy="36" r="7.5" /></svg
+          ><!-- /mark -->
+          <h2 class="f-reveal">Take the stage.</h2>
+          <p class="f-reveal">
+            MacRemote is in development and is not on the App Store yet. Build it from source today.
+          </p>
+          <div class="f-cluster f-reveal">
+            <a class="f-btn f-btn--primary" href="https://github.com/MacRemote/MacRemote"
+              >View on GitHub ↗</a
+            >
+          </div>
+          <p class="mr-req mr-mono f-reveal">Requires iOS 26 and macOS 26 · Coming soon: Draw</p>
+        </div>
+        <footer class="f-footer">
+          <span
+            >© 2026 MacRemote · <a href="https://github.com/MacRemote/MacRemote">GitHub</a> · MIT
+            License</span
+          >
+        </footer>
+      </section>
+    </main>
   </body>
 </html>

@@ -187,9 +187,13 @@ def svg_open(box, cls, label):
     )
 
 
-def wordmark(prefix="wm", standalone=False) -> str:
-    parts = [svg_open(WORD_BOX, "mr-wordmark", "MacRemote"), style(standalone)]
-    parts += strokes_svg(wordmark_strokes(), (2.8, 3.5, 4.2), prefix, WORD_BOX)
+def wordmark(prefix="wm", standalone=False, bold=False) -> str:
+    """The wordmark. `bold` uses the app's small-size line weights (MarkStyle.monochrome)."""
+    lines = (5.5, 6.5, 6) if bold else (2.8, 3.5, 4.2)
+    pad = 11 if bold else PAD
+    box = (-pad, -pad, WORD_W + 2 * pad, H + 2 * pad)
+    parts = [svg_open(box, "mr-wordmark", "MacRemote"), style(standalone)]
+    parts += strokes_svg(wordmark_strokes(), lines, prefix, box)
     return "".join(parts) + "</svg>"
 
 
@@ -213,13 +217,17 @@ def icon(prefix="ic", standalone=False, glow=False) -> str:
     return "".join(parts) + "</svg>"
 
 
-INLINE = re.compile(r"(<!-- mark:(wordmark|icon|laser):([a-z0-9-]+) -->)(.*?)(<!-- /mark -->)", re.S)
+INLINE = re.compile(
+    r"(<!-- mark:(wordmark|wordmark-bold|icon|laser):([a-z0-9-]+) -->)(.*?)(<!-- /mark -->)", re.S
+)
 
 
 def inline(kind: str, prefix: str) -> str:
-    if kind == "wordmark":
-        return wordmark(prefix)
-    return icon(prefix, glow=kind == "laser")
+    # The id prefix names the place and the kind, so that two marks in one place (the nav's icon
+    # and wordmark) never share a mask id.
+    if kind.startswith("wordmark"):
+        return wordmark(f"{prefix}-wm", bold=kind == "wordmark-bold")
+    return icon(f"{prefix}-ic", glow=kind == "laser")
 
 
 def refresh_html() -> list[Path]:

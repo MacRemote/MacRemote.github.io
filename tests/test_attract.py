@@ -43,9 +43,9 @@ def test_resumes_after_idle(page_at):
 def test_pauses_offscreen_without_burst(page_at):
     page = page_at("/?test", height=700)
     page.wait_for_timeout(500)
-    page.evaluate("document.querySelector('main').style.minHeight = '3000px'")
     page.evaluate("window.scrollTo(0, document.querySelector('#cover').offsetHeight + 200)")
-    assert page.evaluate("scrollY") > page.evaluate("document.querySelector('#cover').offsetHeight")
+    # Snap may land exactly on the first panel: the hero is then just out of view.
+    assert page.evaluate("scrollY") >= page.evaluate("document.querySelector('#cover').offsetHeight")
     page.wait_for_timeout(200)
     before = state(page, "stepIndex")
     page.wait_for_timeout(3000)
