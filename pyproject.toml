@@ -1,0 +1,15 @@
+[project]
+name = "macremote-github-io"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "brotli>=1.2.1",
+    "fonttools>=4.69.1",
+    "pillow>=13.0.0",
+    "playwright>=1.65.3",
+    "pytest>=9.2.0",
+    "segno>=1.6.6",
+]

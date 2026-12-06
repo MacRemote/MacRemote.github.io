@@ -1,0 +1,838 @@
+/* The hero and its live demo: a drawn Mac and a drawn iPhone with the app's presenter screen.
+   Every color follows the page theme, except the laser (the product's real overlay color) and the
+   spotlight dim (a dark dim in both themes, as in the app). Sizes inside the stage are in cqw, so
+   the whole scene scales with its width. */
+
+:root {
+  --mr-app-bg: var(--f-unless-light, oklch(0.2 0.012 260))
+    var(--f-unless-dark, oklch(0.975 0.004 260));
+  --mr-canvas: var(--f-unless-light, oklch(0.24 0.02 205))
+    var(--f-unless-dark, oklch(0.96 0.012 205));
+  --mr-slide-bg: var(--f-unless-light, oklch(0.25 0.012 260))
+    var(--f-unless-dark, oklch(0.995 0.002 260));
+  --mr-bezel: var(--f-unless-light, oklch(0.14 0.01 260))
+    var(--f-unless-dark, oklch(0.91 0.006 260));
+  --mr-body: var(--f-unless-light, oklch(0.17 0.01 260))
+    var(--f-unless-dark, oklch(0.995 0.002 260));
+  --mr-glass: color-mix(in oklch, var(--f-fg) 8%, transparent);
+  --mr-shadow: var(--f-unless-light, rgb(0 0 0 / 0.55)) var(--f-unless-dark, rgb(29 35 43 / 0.22));
+  --mr-dot-grid: color-mix(in oklch, var(--f-fg) 14%, transparent);
+}
+
+/* The hero is facet's cover, in the page's own colors instead of dark media. */
+.f-cover.mr-hero {
+  --f-fg: inherit;
+  --f-fg-2: inherit;
+  --f-fg-3: inherit;
+  --f-line: inherit;
+  --f-line-2: inherit;
+  align-items: center;
+  background: var(--f-bg);
+  color: var(--f-fg);
+  scroll-snap-align: start;
+  isolation: isolate;
+}
+
+/* The room: a faint dot grid that fades at the edges. */
+.mr-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: radial-gradient(circle, var(--mr-dot-grid) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 50%, #000 30%, transparent 85%);
+}
+
+/* Light spill: dots near the laser brighten and take a little of its red, as if its light
+   spilled off the screen. The spotlight dims the room around its circle. */
+.mr-spill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--mr-laser) 70%, var(--f-fg)) 1.2px,
+    transparent 1.9px
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(
+    circle 220px at var(--spill-x, -999px) var(--spill-y, -999px),
+    #000,
+    transparent 75%
+  );
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mr-hero[data-tool="laser"] .mr-spill {
+  opacity: 0.9;
+}
+
+.mr-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle var(--spill-r, 120px) at var(--spill-x, 50%) var(--spill-y, 50%),
+    transparent 92%,
+    rgb(0 0 0 / 0.28)
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.mr-hero[data-tool="spotlight"]::after {
+  opacity: 1;
+}
+
+.mr-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--f-space-6);
+  align-items: center;
+  width: min(100% - 2 * var(--f-gutter), 78rem);
+  margin: 0 auto;
+  padding: calc(var(--f-nav-clear) + var(--f-space-5)) 0 var(--f-space-6);
+}
+
+/* From 640 px the section dots sit at the right edge: keep the scene clear of them. */
+@media (min-width: 640px) {
+  .mr-hero__inner {
+    width: min(100% - 2 * var(--f-gutter) - 4rem, 78rem);
+  }
+}
+
+.mr-hero__copy h1 {
+  max-width: 12ch;
+  margin: 0;
+  color: var(--f-fg);
+  font: 600 clamp(2.6rem, 6vw, 4.6rem) / 1.04 var(--f-font-serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.mr-hero__copy p:not(.f-kicker) {
+  max-width: 34rem;
+  margin: 1rem 0 1.5rem;
+  color: var(--f-fg-2);
+  font-size: 1.12rem;
+}
+
+.mr-hero .f-kicker {
+  margin: 0 0 0.6rem;
+  color: var(--f-accent);
+  font-family: var(--mr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1024px) {
+  .mr-hero__inner {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  }
+}
+
+/* The nav stays in page colors while it is clear over the hero. */
+.f-nav--over.is-ready:not(.is-scrolled) {
+  --f-fg: inherit;
+  --f-fg-2: inherit;
+  --f-line-2: inherit;
+}
+
+.f-nav--over.is-ready:not(.is-scrolled) .f-nav__brand {
+  color: var(--f-fg);
+}
+
+.f-nav--over.is-ready:not(.is-scrolled) a:not(.f-btn) {
+  color: var(--f-fg-2);
+}
+
+/* The demo */
+
+.mr-demo {
+  position: relative;
+  margin: 0;
+  outline: none;
+  --size: 4;
+}
+
+.mr-demo:focus-visible .mr-stage {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+
+.mr-stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 100 / 66;
+}
+
+/* Pause and Play: in the flow under the scene, in the page's colors (not facet's dark media). */
+.f-media-toggle.mr-attract-toggle {
+  position: static;
+  display: flex;
+  margin: var(--f-space-3) auto 0;
+  border: 1px solid var(--f-line-2);
+  background: var(--mr-glass);
+  color: var(--f-fg);
+  backdrop-filter: none;
+}
+
+.f-media-toggle.mr-attract-toggle[hidden] {
+  display: none;
+}
+
+.mr-demo figcaption {
+  margin-top: var(--f-space-4);
+  color: var(--f-fg-2);
+  font-size: var(--f-text-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mr-demo figcaption b {
+  color: var(--f-fg);
+}
+
+.mr-keys {
+  display: inline-block;
+  margin-left: 0.4em;
+  color: var(--f-fg-3);
+  font-family: var(--mr-mono);
+  font-size: 0.85em;
+}
+
+@media (hover: none) {
+  .mr-keys {
+    display: none;
+  }
+}
+
+/* The Mac */
+
+.mr-mac {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 80cqw;
+}
+
+.mr-mac__bezel {
+  padding: 1.3cqw;
+  border: 0.2cqw solid var(--f-line-2);
+  border-radius: 2.2cqw 2.2cqw 0 0;
+  background: var(--mr-bezel);
+}
+
+.mr-screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.5cqw;
+  background: var(--mr-slide-bg);
+}
+
+.mr-mac__chin {
+  height: 3.2cqw;
+  border: 0.2cqw solid var(--f-line-2);
+  border-top: 0;
+  border-radius: 0 0 2.2cqw 2.2cqw;
+  background: color-mix(in oklch, var(--mr-bezel) 70%, var(--f-fg) 6%);
+}
+
+.mr-mac__stand {
+  width: 16cqw;
+  height: 6cqw;
+  margin-inline: auto;
+  background: linear-gradient(var(--f-line-2), var(--f-line));
+  clip-path: polygon(22% 0, 78% 0, 92% 100%, 8% 100%);
+}
+
+/* The slides: a small deck in the page's own style. */
+
+.mr-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6% 7%;
+  color: var(--f-fg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(2%);
+  transition:
+    opacity 0.18s,
+    transform 0.18s,
+    visibility 0s 0.18s;
+}
+
+.mr-slide.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+
+.mr-slide p {
+  margin: 0;
+}
+
+.mr-slide__kicker {
+  color: var(--f-accent);
+  font: 500 1.4cqw var(--mr-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mr-slide__title {
+  font: 600 3.4cqw / 1.1 var(--f-font-serif);
+  letter-spacing: -0.01em;
+}
+
+.mr-slide .mr-slide__sub {
+  margin-top: 1.4cqw;
+  color: var(--f-fg-2);
+  font-size: 1.7cqw;
+}
+
+.mr-slide--title .mr-wordmark {
+  width: 62%;
+  margin-top: 2cqw;
+}
+
+.mr-slide--chart {
+  justify-content: flex-start;
+}
+
+.mr-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.2%;
+  width: 70%;
+  height: 58%;
+  margin-top: 3%;
+  border-bottom: 0.15cqw solid var(--f-line-2);
+}
+
+.mr-bars i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  border-radius: 0.5cqw 0.5cqw 0 0;
+  background: color-mix(in oklch, var(--mr-quiet) 55%, transparent);
+}
+
+.mr-bars i.is-peak {
+  background: var(--mr-accent);
+}
+
+.mr-slide .mr-slide__axis {
+  display: flex;
+  justify-content: space-between;
+  width: 70%;
+  margin-top: 1.2%;
+  color: var(--f-fg-3);
+  font: 1.3cqw var(--mr-mono);
+}
+
+.mr-slide--list ul {
+  margin: 3cqw 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 2.4cqw;
+}
+
+.mr-slide--list li {
+  display: flex;
+  gap: 1.6cqw;
+  align-items: baseline;
+  padding: 1.1cqw 0;
+  border-bottom: 0.12cqw solid var(--f-line);
+  color: var(--f-fg-2);
+}
+
+.mr-slide--list b {
+  min-width: 11cqw;
+  color: var(--mr-accent);
+  font: 600 1.7cqw var(--mr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mr-diagram {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  margin-top: 4cqw;
+}
+
+.mr-node {
+  padding: 1.6cqw 2.6cqw;
+  border: 0.18cqw solid var(--mr-quiet);
+  border-radius: 1.2cqw;
+  font: 500 1.9cqw var(--mr-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mr-link {
+  position: relative;
+  flex: 1;
+  height: 0.2cqw;
+  background: repeating-linear-gradient(to right, var(--mr-accent) 0 1cqw, transparent 1cqw 1.8cqw);
+}
+
+.mr-link i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.1cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mr-accent);
+  translate: -50% -50%;
+  animation: mr-packet 1.6s linear infinite;
+}
+
+@keyframes mr-packet {
+  to {
+    left: 100%;
+  }
+}
+
+.mr-slide--end {
+  align-items: center;
+  text-align: center;
+}
+
+.mr-slide--end .mr-icon {
+  width: 16cqw;
+  margin-bottom: 2cqw;
+}
+
+/* The overlay: what the audience sees. No controls, ever. */
+
+.mr-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mr-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mr-laser {
+  position: absolute;
+  left: calc(var(--aim-x) * 100%);
+  top: calc(var(--aim-y) * 100%);
+  width: calc(2.4cqw * (0.6 + var(--size) * 0.1));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 16%,
+    #ffb3a8 26%,
+    var(--mr-laser) 46%,
+    transparent 72%
+  );
+  box-shadow: 0 0 1.4cqw 0.5cqw color-mix(in srgb, var(--mr-laser) 50%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.12s,
+    visibility 0s 0.12s;
+}
+
+.mr-demo[data-tool="laser"] .mr-laser {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.12s;
+}
+
+.mr-spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle calc(9cqw * (0.6 + var(--size) * 0.1)) at calc(var(--aim-x) * 100%)
+      calc(var(--aim-y) * 100%),
+    transparent 94%,
+    rgb(0 0 0 / 0.7) 100%
+  );
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s,
+    visibility 0s 0.18s;
+}
+
+.mr-demo[data-tool="spotlight"] .mr-spot {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.18s;
+}
+
+/* The iPhone */
+
+.mr-phone {
+  position: absolute;
+  right: 0;
+  top: 5cqw;
+  width: 27cqw;
+  aspect-ratio: 9 / 19;
+  transform: perspective(90cqw) rotateY(calc((var(--aim-x) - 0.5) * 16deg))
+    rotateX(calc((0.5 - var(--aim-y)) * 12deg));
+  transform-origin: 50% 70%;
+  transition: transform 0.2s ease-out;
+  filter: drop-shadow(0 3cqw 3cqw var(--mr-shadow));
+}
+
+.mr-phone__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  height: 100%;
+  padding: 3.6cqw 1.4cqw 1.6cqw;
+  border: 0.45cqw solid color-mix(in oklch, var(--f-fg) 22%, var(--mr-body));
+  border-radius: 4.6cqw;
+  background: var(--mr-app-bg);
+  color: var(--f-fg);
+}
+
+.mr-phone__island {
+  position: absolute;
+  top: 1.4cqw;
+  left: 50%;
+  width: 8cqw;
+  height: 2.2cqw;
+  border-radius: 2cqw;
+  background: #000;
+  translate: -50% 0;
+}
+
+.mr-phone__status,
+.mr-phone__row {
+  display: flex;
+  gap: 0.8cqw;
+  font-size: 1.25cqw;
+  font-weight: 600;
+}
+
+.mr-phone__status {
+  justify-content: space-between;
+}
+
+.mr-pill,
+.mr-phone__row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6cqw;
+  padding: 0.8cqw 1.2cqw;
+  border: 0.1cqw solid var(--f-line);
+  border-radius: 9cqw;
+  background: var(--mr-glass);
+  white-space: nowrap;
+}
+
+.mr-phone__row span {
+  flex: 1;
+  justify-content: center;
+  padding-inline: 0.4cqw;
+  font: 500 1.05cqw var(--mr-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mr-mono {
+  font-family: var(--mr-mono);
+  font-weight: 500;
+}
+
+.mr-live {
+  display: inline-block;
+  width: 0.9cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mr-accent);
+  box-shadow: 0 0 0 0.35cqw color-mix(in oklch, var(--mr-accent) 25%, transparent);
+}
+
+.mr-surface {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 2.8cqw;
+  background-color: var(--mr-canvas);
+  background-image: radial-gradient(circle, var(--mr-dot-grid) 0.13cqw, transparent 0.2cqw);
+  background-size: 2.2cqw 2.2cqw;
+  background-position: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mr-tick {
+  position: absolute;
+  width: 2cqw;
+  height: 2cqw;
+  border: 0 solid var(--mr-quiet);
+}
+
+.mr-tick--tl {
+  top: 1.6cqw;
+  left: 1.6cqw;
+  border-width: 0.2cqw 0 0 0.2cqw;
+}
+.mr-tick--tr {
+  top: 1.6cqw;
+  right: 1.6cqw;
+  border-width: 0.2cqw 0.2cqw 0 0;
+}
+.mr-tick--bl {
+  bottom: 1.6cqw;
+  left: 1.6cqw;
+  border-width: 0 0 0.2cqw 0.2cqw;
+}
+.mr-tick--br {
+  bottom: 1.6cqw;
+  right: 1.6cqw;
+  border-width: 0 0.2cqw 0.2cqw 0;
+}
+
+/* Phone-only hints: the tool map during a hold and the size bar during a resize. */
+
+.mr-map {
+  position: absolute;
+  inset: 0;
+  font: 500 max(1.15cqw, 7px) var(--mr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--f-fg-3);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.mr-demo[data-hint="map"] .mr-map {
+  opacity: 1;
+}
+
+.mr-map span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  transition: color 0.15s;
+}
+
+/* The top edge zone (12 % of the surface) locks the spotlight. */
+.mr-map__lock {
+  top: 0;
+  height: 12%;
+  display: grid;
+  place-items: center;
+  border-bottom: 0.15cqw dashed color-mix(in oklch, var(--mr-quiet) 70%, transparent);
+  background: color-mix(in oklch, var(--mr-quiet) 10%, transparent);
+}
+
+.mr-map__spot {
+  top: 26%;
+}
+
+.mr-map__laser {
+  top: 50%;
+}
+
+.mr-demo[data-map-tool="laser"] .mr-map__laser,
+.mr-demo[data-map-tool="spotlight"]:not([data-map-locked]) .mr-map__spot,
+.mr-demo[data-map-locked] .mr-map__lock {
+  color: var(--mr-accent);
+  font-weight: 700;
+}
+
+.mr-sizebar {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 22%;
+  display: flex;
+  gap: 0.5cqw;
+  align-items: flex-end;
+  height: 3cqw;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.mr-demo[data-hint="size"] .mr-sizebar {
+  opacity: 1;
+}
+
+.mr-sizebar i {
+  flex: 1;
+  height: 45%;
+  border-radius: 0.3cqw;
+  background: color-mix(in oklch, var(--f-fg) 18%, transparent);
+}
+
+.mr-sizebar i:nth-child(-n + 10) {
+  height: calc(35% + var(--i, 0) * 7%);
+}
+
+.mr-sizebar i:nth-child(1) {
+  --i: 0;
+}
+.mr-sizebar i:nth-child(2) {
+  --i: 1;
+}
+.mr-sizebar i:nth-child(3) {
+  --i: 2;
+}
+.mr-sizebar i:nth-child(4) {
+  --i: 3;
+}
+.mr-sizebar i:nth-child(5) {
+  --i: 4;
+}
+.mr-sizebar i:nth-child(6) {
+  --i: 5;
+}
+.mr-sizebar i:nth-child(7) {
+  --i: 6;
+}
+.mr-sizebar i:nth-child(8) {
+  --i: 7;
+}
+.mr-sizebar i:nth-child(9) {
+  --i: 8;
+}
+.mr-sizebar i:nth-child(10) {
+  --i: 9;
+}
+
+.mr-sizebar i.is-on {
+  background: var(--mr-accent);
+}
+
+/* The thumb ring (red, as in the app), the ghost thumb of the attract loop, and the label. */
+
+.mr-thumb,
+.mr-ghost {
+  position: absolute;
+  left: calc(var(--tx) * 100%);
+  top: calc(var(--ty) * 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.mr-thumb {
+  width: 8cqw;
+  border: 0.35cqw solid var(--mr-laser);
+  box-shadow: 0 0 1.2cqw color-mix(in srgb, var(--mr-laser) 35%, transparent);
+}
+
+.mr-ghost {
+  width: 10cqw;
+  border: 0.15cqw solid color-mix(in oklch, var(--f-fg) 35%, transparent);
+  background: color-mix(in oklch, var(--f-fg) 16%, transparent);
+  box-shadow: 0 1cqw 2cqw var(--mr-shadow);
+  transition: scale 0.12s;
+}
+
+.mr-ghost.is-down {
+  scale: 0.86;
+}
+
+.mr-thumb[hidden],
+.mr-ghost[hidden] {
+  display: none;
+}
+
+.mr-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  margin: 0;
+  color: var(--f-fg-2);
+  font: 600 max(1.3cqw, 7.5px) var(--mr-mono);
+  letter-spacing: 0.1em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mr-phone__link {
+  margin: 0;
+  color: var(--f-fg-3);
+  font-size: 1.05cqw;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.mr-phone__link .mr-live {
+  width: 0.7cqw;
+  box-shadow: none;
+}
+
+/* Small screens: the copy first, the demo under it at full width. The phone grows, so its
+   screen stays big enough to touch. */
+@media (max-width: 639px) {
+  .mr-mac {
+    width: 76cqw;
+  }
+
+  .mr-phone {
+    width: 36cqw;
+    top: 8cqw;
+  }
+
+  .mr-stage {
+    aspect-ratio: 100 / 84;
+  }
+
+  .mr-phone__status,
+  .mr-phone__row {
+    font-size: 1.6cqw;
+  }
+
+  .mr-phone__row span {
+    font-size: 1.35cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-slide,
+  .mr-laser,
+  .mr-spot,
+  .mr-phone,
+  .mr-spill,
+  .mr-hero::after,
+  .mr-map,
+  .mr-sizebar,
+  .mr-ghost {
+    transition: none !important;
+  }
+
+  .mr-phone {
+    transform: none;
+  }
+
+  .mr-link i {
+    animation: none;
+    left: 50%;
+  }
+}

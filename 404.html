@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-accent="teal" data-f-ga4="G-L5R9EMG1KG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found · MacRemote</title>
+    <script>
+      try {
+        var t = localStorage.getItem("facet-theme");
+        if (/^(dark|light|auto)$/.test(t)) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/facet.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/demo.css" />
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/gh/h1994st/facet@v0.1.9/dist/js/facet.js"
+    ></script>
+    <style>
+      .mr-lost {
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        padding: var(--f-gutter);
+        text-align: center;
+        isolation: isolate;
+      }
+
+      .mr-lost::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(circle, var(--mr-dot-grid) 1px, transparent 1.6px);
+        background-size: 22px 22px;
+        mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 80%);
+      }
+
+      .mr-lost .mr-icon {
+        display: block;
+        width: 5rem;
+        margin: 0 auto var(--f-space-5);
+      }
+
+      .mr-lost h1 {
+        margin: 0 0 var(--f-space-3);
+        font: 600 clamp(2.2rem, 6vw, 3.6rem) / 1.05 var(--f-font-serif);
+      }
+
+      .mr-lost p {
+        margin: 0 auto var(--f-space-5);
+        max-width: 40ch;
+        text-wrap: balance;
+        color: var(--f-fg-2);
+      }
+
+      .mr-lost .mr-code {
+        margin-bottom: var(--f-space-3);
+        color: var(--mr-accent);
+        font-family: var(--mr-mono);
+        letter-spacing: 0.12em;
+      }
+
+      .mr-lost .f-cluster {
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="mr-lost">
+      <div>
+        <!-- mark:laser:lost --><svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mr-icon"
+          viewBox="-8 -8 88 88"
+          role="img"
+          aria-label="MacRemote"
+        >
+          <radialGradient id="lost-ic-glow">
+            <stop offset="0" stop-color="#FF3B3B" stop-opacity=".75" />
+            <stop offset=".4" stop-color="#FF3B3B" stop-opacity=".35" />
+            <stop offset="1" stop-color="#FF3B3B" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="lost-ic-hot">
+            <stop offset="0" stop-color="#ffd9d1" />
+            <stop offset=".75" stop-color="#FF3B3B" />
+          </radialGradient>
+          <circle cx="36" cy="36" r="19.5" fill="url(#lost-ic-glow)" />
+          <mask id="lost-ic-cut" maskUnits="userSpaceOnUse" x="-8" y="-8" width="88" height="88">
+            <rect x="-8" y="-8" width="88" height="88" fill="#fff" />
+            <path
+              d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+              fill="none"
+              stroke="#000"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </mask>
+          <path
+            class="mr-frame"
+            d="M62.31 26.42 A28 28 0 1 1 45.58 9.69"
+            fill="none"
+            stroke-width="10.2"
+            stroke-linejoin="round"
+            mask="url(#lost-ic-cut)"
+          />
+          <path
+            class="mr-detail"
+            d="M50 22 L64 8"
+            fill="none"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle class="mr-dot" cx="50" cy="22" r="4" />
+          <circle class="mr-dot" cx="64" cy="8" r="4" />
+          <circle class="mr-laser-dot" cx="36" cy="36" r="7.5" fill="url(#lost-ic-hot)" /></svg
+        ><!-- /mark -->
+        <p class="mr-code">404 · OFF THE SLIDE</p>
+        <h1>This page is not in the deck.</h1>
+        <p>The link may be old, or the page may have moved.</p>
+        <div class="f-cluster">
+          <a class="f-btn f-btn--primary" href="/">Back to MacRemote</a>
+          <a class="f-btn" href="https://github.com/MacRemote/MacRemote">View on GitHub ↗</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

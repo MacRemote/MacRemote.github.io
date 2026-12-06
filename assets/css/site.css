@@ -1,0 +1,30 @@
+/* MacRemote page styles, on top of facet v0.1.9. Unlayered, so they win over facet's layers. */
+
+/* Kode Mono, the apps' font: only for status text, codes, timers and gesture labels. */
+@font-face {
+  font-family: "Kode Mono";
+  src: url("../fonts/kode-mono-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --mr-mono: "Kode Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* The app's accent steps (facet Teal, hue 205). */
+  --mr-accent: var(--f-unless-light, oklch(0.76 0.06 205))
+    var(--f-unless-dark, oklch(0.52 0.07 205));
+  --mr-quiet: var(--f-unless-light, oklch(0.6 0.065 205)) var(--f-unless-dark, oklch(0.64 0.06 205));
+  /* The laser is the one saturated color: the product's real overlay color, in both themes. */
+  --mr-laser: #ff3b3b;
+}
+
+.mr-frame {
+  stroke: var(--mr-quiet);
+}
+.mr-detail {
+  stroke: var(--mr-accent);
+}
+.mr-dot,
+.mr-center {
+  fill: var(--mr-accent);
+}

@@ -1,0 +1,887 @@
+/* The feature panels: facet Panels in the page's own colors, each with a small looping scene in
+   the demo's line style. A scene plays only while its panel is the current one (facet's .is-on)
+   and stands still under reduced motion. */
+
+/* Brand in the nav: the icon and the wordmark. */
+.mr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.4rem !important;
+}
+
+.mr-brand .mr-icon {
+  width: 1.45rem;
+}
+
+.mr-brand .mr-wordmark {
+  width: 7.6rem;
+}
+
+.mr-nav-cta {
+  padding-block: 0.3rem;
+}
+
+/* facet's nav link color is stronger than the primary button's: keep the button's own text. */
+.f-nav a.mr-nav-cta,
+.f-nav a.mr-nav-cta:hover {
+  color: var(--f-accent-contrast);
+}
+
+@media (max-width: 639px) {
+  .f-nav a[href^="#"] {
+    display: none;
+  }
+
+  .mr-brand .mr-wordmark {
+    display: none;
+  }
+
+  /* The page dots would cover the scenes' edges on a phone. */
+  .f-dots {
+    display: none;
+  }
+}
+
+/* Panels: as tall as the screen, or taller when the content needs it on a small phone. */
+.f-panel.mr-panel {
+  height: auto;
+  min-height: 100svh;
+  align-items: center;
+  padding: calc(var(--f-nav-clear) + var(--f-space-4)) 0 var(--f-space-6);
+  isolation: isolate;
+}
+
+.mr-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, var(--mr-dot-grid) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 60% at 70% 50%, #000 10%, transparent 75%);
+  opacity: 0.7;
+}
+
+.mr-panel .f-kicker {
+  font-family: var(--mr-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mr-panel h2 {
+  font-size: clamp(2.1rem, 5vw, 3.9rem);
+}
+
+.mr-feature {
+  display: grid;
+  gap: var(--f-space-6);
+  align-items: center;
+  width: min(100% - 2 * var(--f-gutter), 72rem);
+  margin: 0 auto;
+}
+
+@media (min-width: 860px) {
+  .mr-feature {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .mr-feature--flip .mr-feature__copy {
+    order: 2;
+  }
+}
+
+.mr-tip {
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--mr-quiet);
+  font-size: var(--f-text-sm) !important;
+}
+
+/* The scenes share one frame: a hairline box with corner ticks, like the app's touch surface. */
+.mr-art {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+  border: 1px solid var(--f-line);
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--mr-quiet), var(--mr-quiet)) top 12px left 12px / 14px 1.5px no-repeat,
+    linear-gradient(var(--mr-quiet), var(--mr-quiet)) top 12px left 12px / 1.5px 14px no-repeat,
+    linear-gradient(var(--mr-quiet), var(--mr-quiet)) bottom 12px right 12px / 14px 1.5px no-repeat,
+    linear-gradient(var(--mr-quiet), var(--mr-quiet)) bottom 12px right 12px / 1.5px 14px no-repeat,
+    color-mix(in oklch, var(--f-bg-2) 70%, transparent);
+  overflow: hidden;
+}
+
+.mr-art * {
+  animation-play-state: paused !important;
+}
+
+.f-panels:not(.is-ready) .mr-art *,
+.f-panel.is-on .mr-art * {
+  animation-play-state: running !important;
+}
+
+/* 1. Gestures: a slide strip and a touch pad; tap, then swipe. */
+
+.mr-art--gestures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7cqw;
+  padding: 9cqw 7cqw;
+}
+
+/* The current slide: a fixed frame in the middle; the strip moves under it. */
+.mr-art__track {
+  position: relative;
+}
+
+.mr-art__track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 24cqw;
+  aspect-ratio: 16 / 10;
+  border: 2px solid var(--mr-accent);
+  border-radius: 1.6cqw;
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--mr-accent) 18%, transparent);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.mr-art__strip {
+  display: flex;
+  gap: 3cqw;
+  justify-content: center;
+  min-width: 0;
+  animation: mr-strip 6s infinite;
+}
+
+.mr-art__strip i {
+  flex: 0 0 24cqw;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--f-line-2);
+  border-radius: 1.4cqw;
+  background:
+    linear-gradient(var(--mr-quiet), var(--mr-quiet)) 18% 30% / 50% 1.4cqw no-repeat,
+    linear-gradient(var(--f-line-2), var(--f-line-2)) 18% 55% / 64% 1cqw no-repeat,
+    linear-gradient(var(--f-line-2), var(--f-line-2)) 18% 72% / 40% 1cqw no-repeat,
+    var(--mr-slide-bg);
+}
+
+@keyframes mr-strip {
+  0%,
+  20% {
+    transform: translateX(0);
+  }
+  28%,
+  60% {
+    transform: translateX(-27cqw);
+  }
+  68%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.mr-art__pad {
+  position: relative;
+  height: 37cqw;
+  border-radius: 4cqw;
+  background-color: var(--mr-canvas);
+  background-image: radial-gradient(circle, var(--mr-dot-grid) 0.4cqw, transparent 0.6cqw);
+  background-size: 4cqw 4cqw;
+}
+
+.mr-art__finger,
+.mr-art__ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 14cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.mr-art__finger {
+  border: 1px solid color-mix(in oklch, var(--f-fg) 35%, transparent);
+  background: color-mix(in oklch, var(--f-fg) 16%, transparent);
+  animation: mr-finger 6s infinite;
+}
+
+.mr-art__ring {
+  border: 2px solid var(--mr-accent);
+  opacity: 0;
+  animation: mr-ring 6s infinite;
+}
+
+@keyframes mr-finger {
+  0%,
+  10% {
+    left: 50%;
+    scale: 1;
+    opacity: 1;
+  }
+  14% {
+    scale: 0.8;
+  }
+  20% {
+    scale: 1;
+  }
+  45% {
+    left: 26%;
+    scale: 1;
+  }
+  50% {
+    scale: 0.85;
+  }
+  60% {
+    left: 74%;
+    scale: 0.85;
+  }
+  64%,
+  100% {
+    left: 74%;
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+@keyframes mr-ring {
+  0%,
+  13% {
+    opacity: 0;
+    scale: 1;
+  }
+  15% {
+    opacity: 1;
+  }
+  26%,
+  100% {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+.mr-art__tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  color: var(--f-fg-2);
+  font-size: max(2.6cqw, 10px);
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+/* 2. Laser and spotlight: the laser draws a loop, then the spotlight finds the point. */
+
+.mr-art--laser {
+  display: grid;
+  place-items: center;
+  padding: 9cqw;
+}
+
+.mr-art__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4cqw;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 8cqw;
+  overflow: hidden;
+  border: 1px solid var(--f-line-2);
+  border-radius: 2cqw;
+  background: var(--mr-slide-bg);
+}
+
+.mr-art__line {
+  display: block;
+  height: 2.2cqw;
+  border-radius: 2cqw;
+  background: color-mix(in oklch, var(--f-fg) 18%, transparent);
+}
+
+.mr-art__line.is-short {
+  width: 55%;
+  background: var(--mr-accent);
+}
+
+.mr-art__dot {
+  position: absolute;
+  width: 3.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 16%,
+    #ffb3a8 26%,
+    var(--mr-laser) 46%,
+    transparent 72%
+  );
+  box-shadow: 0 0 2cqw 0.6cqw color-mix(in srgb, var(--mr-laser) 45%, transparent);
+  left: 30%;
+  top: 40%;
+  animation: mr-laser 7s infinite ease-in-out;
+}
+
+/* The laser draws a loop over the lines, then rests where the spotlight opens. */
+@keyframes mr-laser {
+  0% {
+    left: 30%;
+    top: 40%;
+    opacity: 1;
+  }
+  12% {
+    left: 55%;
+    top: 22%;
+  }
+  24% {
+    left: 78%;
+    top: 40%;
+  }
+  34% {
+    left: 60%;
+    top: 70%;
+  }
+  44% {
+    left: 38%;
+    top: 62%;
+    opacity: 1;
+  }
+  50%,
+  100% {
+    left: 38%;
+    top: 62%;
+    opacity: 0;
+  }
+}
+
+.mr-art__spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 13cqw at 38% 62%, transparent 94%, rgb(0 0 0 / 0.68) 100%);
+  opacity: 0;
+  animation: mr-spot 7s infinite;
+}
+
+@keyframes mr-spot {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  56%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 3. Air Mouse: the cursor moves, clicks Join, and the list scrolls. */
+
+.mr-art--mouse {
+  display: grid;
+  place-items: center;
+  padding: 8cqw;
+}
+
+.mr-art__window {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 3cqw;
+  width: 100%;
+  height: 100%;
+  padding: 4cqw;
+  overflow: hidden;
+  border: 1px solid var(--f-line-2);
+  border-radius: 3cqw;
+  background: var(--mr-slide-bg);
+}
+
+.mr-art__bar {
+  display: flex;
+  gap: 1.4cqw;
+}
+
+.mr-art__bar i {
+  width: 2.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--f-fg) 22%, transparent);
+}
+
+.mr-art__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqw;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+}
+
+.mr-art__list i {
+  flex: 0 0 5cqw;
+  border-radius: 1.2cqw;
+  background: color-mix(in oklch, var(--f-fg) 10%, transparent);
+  animation: mr-scroll 8s infinite cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes mr-scroll {
+  0%,
+  55% {
+    transform: translateY(0);
+  }
+  70%,
+  92% {
+    transform: translateY(-14cqw);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.mr-art__button {
+  justify-self: end;
+  padding: 1.6cqw 5cqw;
+  border-radius: 9cqw;
+  background: var(--mr-accent);
+  color: var(--f-bg);
+  font: 600 max(2.8cqw, 10px) var(--f-font-sans);
+  animation: mr-press 8s infinite;
+}
+
+@keyframes mr-press {
+  0%,
+  33% {
+    scale: 1;
+  }
+  35% {
+    scale: 0.92;
+  }
+  38%,
+  100% {
+    scale: 1;
+  }
+}
+
+.mr-art__cursor {
+  position: absolute;
+  width: 4.6cqw;
+  fill: var(--f-fg);
+  stroke: var(--f-bg);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgb(0 0 0 / 0.35));
+  animation: mr-cursor 8s infinite ease-in-out;
+}
+
+@keyframes mr-cursor {
+  0% {
+    left: 18%;
+    top: 30%;
+  }
+  30%,
+  40% {
+    left: 82%;
+    top: 84%;
+  }
+  52%,
+  92% {
+    left: 50%;
+    top: 46%;
+  }
+  100% {
+    left: 18%;
+    top: 30%;
+  }
+}
+
+/* 4. Pairing: the same code on both screens; Allow lights up. */
+
+.mr-art--pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 6cqw;
+  align-items: center;
+  padding: 8cqw;
+}
+
+.mr-art__alert,
+.mr-art__phone {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  align-items: center;
+  padding: 5cqw 4cqw;
+  border: 1px solid var(--f-line-2);
+  background: var(--mr-slide-bg);
+  text-align: center;
+}
+
+.mr-art__alert {
+  border-radius: 3cqw;
+  box-shadow: 0 3cqw 6cqw -3cqw var(--mr-shadow);
+}
+
+.mr-art__phone {
+  aspect-ratio: 9 / 17;
+  justify-content: center;
+  border-width: 2px;
+  border-radius: 6cqw;
+  background: var(--mr-app-bg);
+}
+
+.mr-art__title {
+  color: var(--f-fg-2);
+  font-size: max(2.6cqw, 10px);
+  line-height: 1.3;
+}
+
+.mr-art__small {
+  color: var(--f-fg-3);
+  font-size: max(1.9cqw, 8px);
+  letter-spacing: 0.1em;
+}
+
+.mr-art__code {
+  color: var(--mr-accent);
+  font-size: max(5.2cqw, 16px);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  animation: mr-code 5s infinite;
+}
+
+.mr-art__phone .mr-art__code {
+  font-size: max(4.2cqw, 13px);
+}
+
+@keyframes mr-code {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+}
+
+.mr-art__actions {
+  display: flex;
+  gap: 2cqw;
+  width: 100%;
+}
+
+.mr-art__actions i {
+  flex: 1;
+  padding: 1.6cqw 0;
+  border-radius: 9cqw;
+  background: var(--mr-glass);
+  font: normal 500 max(2.3cqw, 9px) var(--f-font-sans);
+}
+
+.mr-art__actions i.is-allow {
+  animation: mr-allow 5s infinite;
+}
+
+@keyframes mr-allow {
+  0%,
+  55% {
+    background: var(--mr-glass);
+    color: var(--f-fg);
+  }
+  62%,
+  92% {
+    background: var(--mr-accent);
+    color: var(--f-bg);
+  }
+  100% {
+    background: var(--mr-glass);
+    color: var(--f-fg);
+  }
+}
+
+/* 5. Any network: venue Wi-Fi is closed; the link goes peer to peer, motion also over BLE. */
+
+.mr-art--net {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 3cqw;
+  align-items: center;
+  padding: 8cqw 6cqw;
+}
+
+.mr-art__device {
+  padding: 3cqw 3.4cqw;
+  border: 1.5px solid var(--mr-quiet);
+  border-radius: 2.4cqw;
+  font-size: max(2.6cqw, 10px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mr-art__links {
+  display: grid;
+  gap: 9cqw;
+  align-content: center;
+}
+
+.mr-art__router {
+  justify-self: center;
+  padding: 1.4cqw 2.6cqw;
+  border: 1px dashed var(--f-line-2);
+  border-radius: 9cqw;
+  color: var(--f-fg-3);
+  font-size: max(1.9cqw, 8px);
+  letter-spacing: 0.1em;
+}
+
+.mr-art__link {
+  position: relative;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--mr-accent) 0 2.2cqw,
+    transparent 2.2cqw 3.6cqw
+  );
+}
+
+.mr-art__link.is-ble {
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--mr-quiet) 0 1cqw, transparent 1cqw 2cqw);
+}
+
+.mr-art__link b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2cqw;
+  color: var(--f-fg-2);
+  font-size: max(1.8cqw, 8px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.mr-art__link.is-ble b {
+  color: var(--f-fg-3);
+}
+
+.mr-art__link i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 2cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mr-accent);
+  translate: -50% -50%;
+  animation: mr-packet 1.8s linear infinite;
+}
+
+.mr-art__link i:nth-child(2) {
+  animation-delay: -0.6s;
+}
+
+.mr-art__link i:nth-child(3) {
+  animation-delay: -1.2s;
+}
+
+.mr-art__link.is-ble i {
+  width: 1.4cqw;
+  background: var(--mr-quiet);
+  animation-duration: 1.1s;
+}
+
+/* 6. Private: a closed loop between the two, the cloud left out. */
+
+.mr-art--private {
+  display: grid;
+  place-items: center;
+}
+
+.mr-art__loop {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 38%;
+  bottom: 22%;
+  border: 2px dashed var(--mr-quiet);
+  border-radius: 50%;
+  animation: mr-spin 18s linear infinite;
+}
+
+@keyframes mr-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.mr-art__node {
+  position: absolute;
+  top: 60%;
+  padding: 2.4cqw 3.4cqw;
+  border: 1.5px solid var(--mr-accent);
+  border-radius: 2.4cqw;
+  background: var(--mr-slide-bg);
+  font-size: max(2.6cqw, 10px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  translate: -50% -50%;
+}
+
+.mr-art__node.is-a {
+  left: 22%;
+}
+
+.mr-art__node.is-b {
+  left: 78%;
+}
+
+.mr-art__lock {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 7cqw;
+  height: 5.6cqw;
+  border-radius: 1cqw;
+  background: var(--mr-accent);
+  translate: -50% -20%;
+}
+
+.mr-art__lock::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 4.6cqw;
+  height: 4cqw;
+  border: 1cqw solid var(--mr-accent);
+  border-bottom: 0;
+  border-radius: 3cqw 3cqw 0 0;
+  translate: -50% 0;
+}
+
+.mr-art__cloud {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  color: var(--f-fg-3);
+  font-size: 13cqw;
+  line-height: 1;
+  translate: -50% 0;
+  opacity: 0.5;
+}
+
+.mr-art__cloud::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 52%;
+  height: 0.8cqw;
+  border-radius: 1cqw;
+  background: var(--f-fg-3);
+  rotate: -18deg;
+}
+
+/* How it works: three steps. */
+
+.mr-how {
+  width: min(100% - 2 * var(--f-gutter), 72rem);
+  margin: 0 auto;
+}
+
+.mr-steps {
+  display: grid;
+  gap: var(--f-space-4);
+  margin: var(--f-space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 860px) {
+  .mr-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mr-step {
+  position: relative;
+  padding: var(--f-space-5);
+  border: 1px solid var(--f-line);
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--f-bg-2) 70%, transparent);
+}
+
+.mr-step__n {
+  color: var(--mr-accent);
+  font-size: var(--f-text-sm);
+  letter-spacing: 0.12em;
+}
+
+.mr-step h3 {
+  margin: var(--f-space-3) 0 var(--f-space-2);
+  font: 600 var(--f-text-xl) / 1.2 var(--f-font-serif);
+}
+
+.mr-step p {
+  margin: 0;
+  max-width: none;
+  color: var(--f-fg-2);
+  font-size: var(--f-text-md);
+}
+
+/* The end panel. */
+
+#get .mr-icon {
+  width: 4.5rem;
+  margin: 0 auto var(--f-space-4);
+  display: block;
+}
+
+.mr-req {
+  max-width: 58ch !important;
+  margin-inline: auto !important;
+  margin-top: var(--f-space-4) !important;
+  text-wrap: balance;
+  color: var(--f-fg-2) !important;
+  font-size: var(--f-text-sm) !important;
+  letter-spacing: 0.04em;
+}
+
+.mr-req + .mr-req {
+  margin-top: var(--f-space-2) !important;
+  color: var(--mr-accent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-art * {
+    animation: none !important;
+  }
+
+  .mr-art__dot {
+    left: 55%;
+    top: 22%;
+  }
+
+  .mr-art__spot {
+    opacity: 0;
+  }
+
+  .mr-art__finger {
+    left: 50%;
+  }
+
+  .mr-art__ring {
+    opacity: 0.6;
+    scale: 1.4;
+  }
+}
